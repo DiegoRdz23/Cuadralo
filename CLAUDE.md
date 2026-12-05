@@ -215,7 +215,8 @@ await facturapi.invoices.create({
   payment_form: '03', // TODO(confirm) con contador: CoDi liquida por SPEI → "03 Transferencia"
 });
 ```
-- `TODO(confirm)`: si el modo test timbra ante el SAT (decláralo honesto en la descripción); métodos exactos para **enviar por correo** y **descargar PDF/XML** (búscalos en la referencia; no los inventes); `product_key` de demo.
+- **Confirmado (H6, SDK 6.1):** modo test **no** envía al SAT ni tiene validez fiscal (decláralo en la descripción). Correo: `invoices.sendByEmail(id, { email })`. Descarga: `invoices.downloadPdfUrl(id)` / `downloadXmlUrl(id)` dan un enlace temporal que **no se guarda**. `202` = pending: no re-crear, consultar con `retrieve`. Detalle en `docs/plans/H6.md`; código en `src/lib/invoices/`.
+- `TODO(confirm)`: `product_key` de demo (hoy `01010101`, configurable con `FACTURAPI_PRODUCT_KEY`); si `sendByEmail` manda correo real en test; si test exige CSD cargado.
 - Si el timbrado falla, **el pago sigue PAID** y `invoice.status = 'FAILED'` con "Reintentar". Jamás revertir un pago por la factura.
 
 ---
@@ -244,7 +245,7 @@ interface Sale {
   createdAt: Timestamp; expiresAt: Timestamp; paidAt?: Timestamp;
   peyTransactionId?: string; paidAmount?: number; extraPayments?: number; // pagos repetidos al mismo QR
   customer?: { legalName: string; taxId: string; taxSystem: string; zip: string; email: string; cfdiUse: string };
-  invoice: { status: InvoiceStatus; providerId?: string; pdfUrl?: string; error?: string };
+  invoice: { status: InvoiceStatus; providerId?: string; uuid?: string; verificationUrl?: string; error?: string; attempts?: number; issuedAt?: Timestamp; emailedAt?: Timestamp; emailError?: string }; // sin pdfUrl: el enlace de Facturapi es temporal
 }
 ```
 
