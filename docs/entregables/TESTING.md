@@ -13,7 +13,7 @@ Cuádralo crea un cobro CoDi con el API de pey para cada venta y reacciona cuand
 
 - **Demo:** https://cuadralo-seven.vercel.app
 - **Panel del vendedor:** https://cuadralo-seven.vercel.app/login
-- **Usuario de prueba:** ‹correo demo› · **Contraseña:** ‹contraseña demo› [PENDIENTE: crear la cuenta demo y activar `DEMO_MODE`]
+- **Usuario de prueba:** `demo@cuadralo.mx` · **Contraseña:** la del campo de credenciales de pey.build; también aparece en la pantalla de login [PENDIENTE: activar `DEMO_MODE` en Vercel]
 
 Los cobros son **reales**, en el ambiente productivo de pey (no hay sandbox). Para pagar necesitas una app bancaria con CoDi activado. Te recomendamos cobrar **$1.00 MXN**; el dinero llega a la cuenta del equipo y no se devuelve.
 
@@ -81,7 +81,7 @@ https://cuadralo-seven.vercel.app/api/health responde qué servicios están conf
 
 ## Correr el proyecto y los tests (opcional)
 
-Repositorio: ‹link al repo o "privado, acceso a solicitud"›. Requiere Node 22.
+Repositorio: ‹link; público al momento de la entrega (por confirmar)›. Requiere Node 22.
 
 ```powershell
 git clone ‹url del repo›
@@ -100,6 +100,6 @@ Los tests cubren el cliente de pey, la creación de ventas y la validación de v
 - **No aparece la opción de escanear en tu banco:** CoDi no está activado en tu app; ve a la sección "Antes de empezar".
 - **El cobro venció:** crea uno nuevo; cada QR dura 15 minutos.
 
-Contacto del equipo: ‹correo o teléfono del representante›.
+Contacto del equipo: Diego Rodriguez Alvarez ‹correo, celular› · Luis Carlos Silvestre Villa Guzman ‹correo, celular›.
 
 ---

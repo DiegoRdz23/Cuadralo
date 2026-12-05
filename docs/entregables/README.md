@@ -29,12 +29,12 @@ Una entrega sin cualquiera de los elementos obligatorios, o con demo o video que
 | # | Elemento (§10.1) | Obligatorio | Estado al 5 dic | Falta |
 |---|---|---|---|---|
 | 1 | Nombre y descripción ≤ 500 palabras, con problema, qué hace y **cómo usa el API de pey** | Sí | Borrador (485 palabras) | Quitar marcas `[PENDIENTE]` conforme se construya H4–H7; versión final el 11 dic |
-| 2 | Demo pública sin invitación; credenciales de prueba si hay login | Sí | https://cuadralo-seven.vercel.app abre (landing). El login está en PR #2 | Cuenta demo en Firebase, `DEMO_MODE`, API key de pey en Vercel, ciclo de cobro funcionando en producción |
+| 2 | Demo pública sin invitación; credenciales de prueba si hay login | Sí | https://cuadralo-seven.vercel.app abre (landing). Login en PR #2. Cuenta demo `demo@cuadralo.mx` creada en Firebase | `DEMO_MODE` y credenciales demo en Vercel, API key de pey, ciclo de cobro funcionando en producción. La contraseña no va en el repo: se pega en pey.build |
 | 3 | Video ≤ 3 min, público o por enlace, con un cobro CoDi completo hasta la reacción del proyecto | Sí | Guion listo | Requiere H3 + H4 (mínimo) y cuenta CoDi activa; grabar el 11 dic |
-| 4 | Repositorio o archivos fuente | No (opcional) | Repo en GitHub | Decidir: público o privado con acceso de lectura según indique el portal |
-| 5 | Declaración de componentes previos y de terceros (§9) | Sí | Borrador desde `package.json` | Confirmar si se reutiliza código de Silvestre; revisar dependencias al cierre |
-| 6 | Instrucciones de prueba ≤ 1000 palabras | Sí | Borrador (959 palabras) | Credenciales demo, link del repo, contacto; quitar marcas |
-| 7 | Lista final de integrantes, igual a la del portal | Sí | Diego Rodriguez Alvarez (representante), Silvestre ‹apellidos› | Confirmar si hay tercer integrante **antes del 10 dic**: después solo se puede reducir |
+| 4 | Repositorio o archivos fuente | No (opcional) | Repo privado en GitHub | **Decisión pendiente.** Propuesta: público al momento de la entrega (por confirmar). Antes de abrirlo, revisar que no haya secretos en el historial |
+| 5 | Declaración de componentes previos y de terceros (§9) | Sí | Borrador desde `package.json` | Diego habla con Silvestre (6 dic) sobre reutilizar su código de facturación; revisar dependencias al cierre |
+| 6 | Instrucciones de prueba ≤ 1000 palabras | Sí | Borrador | Correos y celulares de Diego y Silvestre (6 dic), link del repo; quitar marcas |
+| 7 | Lista final de integrantes, igual a la del portal | Sí | **Confirmada (2 integrantes):** Diego Rodriguez Alvarez (representante) y Luis Carlos Silvestre Villa Guzman | Revisar que el portal tenga exactamente estos dos nombres **antes del 10 dic, 23:59** |
 | — | Todo en español o inglés (§6.7) | Sí | Español | — |
 | — | Materiales opcionales (pitch, sitio, métricas, testimonios) como enlaces públicos | No | — | Opcional |
 

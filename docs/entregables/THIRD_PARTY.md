@@ -9,7 +9,7 @@ Todo el código de este repositorio (app, API, modelo de datos, diseño, tests y
 
 ## Código previo del equipo
 
-Ninguno por ahora. ‹Si se reutiliza algo del sistema de facturación en C# de Silvestre, declararlo aquí: qué parte, de cuándo es y cómo se adaptó.›
+Ninguno por ahora. [PENDIENTE: Diego y Silvestre deciden si se reutiliza algo del sistema de facturación en C# de Silvestre. Si sí, declarar aquí qué parte, de cuándo es y cómo se adaptó; si no, dejar "Ninguno".]
 
 ## Servicios externos
 
