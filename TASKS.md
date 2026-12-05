@@ -29,7 +29,9 @@ Marca con tu rol antes de empezar: `- [ ] (cloud) …` / `- [ ] (local) …`. De
 - [ ] (Diego/local) Prueba real: venta de $0.01 → QR escaneable en `/cobro/[id]`
 
 ## H4 · Webhook real (7 dic)
-- [ ] `POST /api/webhooks/pey` (firma, idempotencia, `markPaid`) + tests §9.3
+- [x] (cloud) `POST /api/webhooks/pey` (firma, idempotencia, `markPaid`) + tests §9.3
+- [ ] (Diego) Webhook en el portal de pey + `PEY_WEBHOOK_SECRET` en Vercel
+- [ ] (cloud) Conectar `issueInvoiceForSale` de H6 al webhook
 - [ ] (local) Ciclo real: QR → pago → webhook → PAID
 
 ## H5–H10

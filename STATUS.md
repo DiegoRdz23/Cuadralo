@@ -4,6 +4,21 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-05 · cloud · H4 Webhook de pey (rama `cloud/h4-webhook`)
+
+**Quedó**
+- `POST /api/webhooks/pey`: verifica la firma Standard Webhooks sobre el body crudo (401 si no cuadra; 503 si falta `PEY_WEBHOOK_SECRET`).
+- Idempotencia con `webhookEvents/{webhook-id}` (`create()`); si el proceso falla se libera para que el reintento de pey entre (500).
+- Localiza la venta por `externalMetadata.saleId`, luego `codiQrId`, luego `numRef`.
+- `applyPayment` en transacción: `PAID` (guarda `paidAt`, `paidAmount`, `peyTransactionId`), `AMOUNT_MISMATCH`, o `extraPayments++` si ya estaba pagada. Actualiza `publicSales` → `/cobro/[id]` pasa a "Pagada" en vivo.
+- No guarda `clabe`, `bankCode`, `accountType`, `trackingKey` ni el payload crudo.
+- Modo A con datos fiscales llama al hook de factura (vacío hasta que H6 entregue `issueInvoiceForSale`); si la factura falla, el pago sigue PAID.
+- Tests: 14 nuevos (firma, duplicado, doble pago, monto distinto, venta inexistente, tipos ignorados, fallo de factura, reintento). Verificación: lint ✅, typecheck ✅, test ✅ (36), build ✅, e2e ✅ (10).
+
+**Falta (Diego):** crear el webhook en el portal de pey apuntando a `https://cuadralo-seven.vercel.app/api/webhooks/pey`, cargar `PEY_WEBHOOK_SECRET` (Secret) en Vercel y pagar un QR de $0.01. **El ciclo real no se ha corrido.**
+
+---
+
 ## 2026-12-05 · cloud · H3 Cobro QR (rama `cloud/h3-qr`)
 
 **Quedó**

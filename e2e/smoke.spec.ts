@@ -24,3 +24,9 @@ test("POST /api/sales requires a session", async ({ request }) => {
   expect(res.status()).toBe(401);
   expect((await res.json()).error.code).toBe("UNAUTHORIZED");
 });
+
+test("POST /api/webhooks/pey never accepts an unsigned event", async ({ request }) => {
+  const res = await request.post("/api/webhooks/pey", { data: { type: "codi.qr.payment_received", amount: 1 } });
+  // 503 when the secret is not configured (CI), 401 when it is.
+  expect([401, 503]).toContain(res.status());
+});

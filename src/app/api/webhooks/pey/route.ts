@@ -1,0 +1,46 @@
+import { EnvError, peyWebhookEnv } from "@/env";
+import { adminDb } from "@/lib/firebase/admin";
+import { verifyPeyWebhook, WebhookSignatureError } from "@/lib/pey/webhook";
+import { firestorePaymentStore } from "@/lib/sales/firestore-payment-store";
+import { handlePaymentEvent } from "@/lib/sales/payments";
+
+/**
+ * POST /api/webhooks/pey: pey signs with Standard Webhooks.
+ * 2xx = processed (or safely ignored); 5xx = let pey retry. TODO(confirm): pey retry policy and timeout.
+ */
+export async function POST(req: Request) {
+  const raw = await req.text();
+
+  let secret: string;
+  try {
+    secret = peyWebhookEnv().PEY_WEBHOOK_SECRET;
+  } catch (e) {
+    if (e instanceof EnvError) {
+      console.error("missing env", { keys: e.missing });
+      return new Response("not configured", { status: 503 });
+    }
+    throw e;
+  }
+
+  let verified: ReturnType<typeof verifyPeyWebhook>;
+  try {
+    verified = verifyPeyWebhook(raw, req.headers, secret);
+  } catch (e) {
+    if (e instanceof WebhookSignatureError) return new Response("invalid signature", { status: 401 });
+    throw e;
+  }
+
+  try {
+    const { result, saleId } = await handlePaymentEvent(verified.webhookId, verified.event, {
+      store: firestorePaymentStore(adminDb()),
+      // TODO(H6): onPaidWithInvoice: (saleId) => issueInvoiceForSale(saleId)
+      log: (msg, data) => console.warn(msg, data),
+    });
+    // No payload, bank or tax data in logs (§8.4).
+    console.info("pey webhook", { type: verified.event.type, result, saleId });
+    return new Response("ok");
+  } catch (e) {
+    console.error("pey webhook failed", { error: e instanceof Error ? e.name : "unknown" });
+    return new Response("error", { status: 500 });
+  }
+}
