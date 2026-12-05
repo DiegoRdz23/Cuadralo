@@ -24,8 +24,11 @@ export const facturapiSchema = z.object({
 export const firebaseAdminSchema = z.object({
   FIREBASE_PROJECT_ID: nonEmpty,
   FIREBASE_CLIENT_EMAIL: z.email(),
-  // Vercel/.env store the PEM with literal "\n"; restore real newlines.
-  FIREBASE_PRIVATE_KEY: nonEmpty.transform((v) => v.replace(/\\n/g, "\n")),
+  // Accept the PEM with real newlines or literal "\n", with or without
+  // surrounding quotes (common copy/paste mistakes).
+  FIREBASE_PRIVATE_KEY: nonEmpty.transform((v) =>
+    v.replace(/^(["'])([\s\S]*)\1$/, "$2").replace(/\\n/g, "\n"),
+  ),
 });
 
 export const appSchema = z.object({

@@ -26,6 +26,15 @@ describe("env", () => {
     expect(firebaseAdminEnv(full).FIREBASE_PRIVATE_KEY).toContain("\nabc\n");
   });
 
+  it("accepts a quoted private key or one with real newlines", () => {
+    const quoted = { ...full, FIREBASE_PRIVATE_KEY: `"${full.FIREBASE_PRIVATE_KEY}"` };
+    const key = firebaseAdminEnv(quoted).FIREBASE_PRIVATE_KEY;
+    expect(key.startsWith("-----BEGIN")).toBe(true);
+    expect(key).toContain("\nabc\n");
+    const real = { ...full, FIREBASE_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n".replace(/\\n/g, "\n") };
+    expect(firebaseAdminEnv(real).FIREBASE_PRIVATE_KEY).toContain("\nabc\n");
+  });
+
   it("lists missing keys without leaking values", () => {
     const rest: Record<string, string> = { ...full };
     delete rest.PEY_API_KEY;

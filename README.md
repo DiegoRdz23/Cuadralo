@@ -6,6 +6,7 @@ Cada venta nace con su propio cobro CoDi (API de pey). Cuando el cliente paga de
 
 - Demo: https://cuadralo-seven.vercel.app
 - Plan, reglas y arquitectura: [`CLAUDE.md`](./CLAUDE.md)
+- Setup de Firebase y Vercel: [`docs/setup/firebase-y-vercel.md`](./docs/setup/firebase-y-vercel.md)
 - Estado: [`STATUS.md`](./STATUS.md) · Pendientes: [`TASKS.md`](./TASKS.md)
 
 ## Correr en local (PowerShell)
