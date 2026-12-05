@@ -19,11 +19,14 @@ Marca con tu rol antes de empezar: `- [ ] (cloud) …` / `- [ ] (local) …`. De
 - [x] (cloud) Componentes base: Card, Money, StatusPill, QrPanel, EmptyState, KpiCard, SaleRow (`docs/design/components.md`)
 - [x] (cloud) Landing y layout del panel (panel aún sin auth: llega en H3/H5)
 
-## H3 · Cobro QR real (6 dic) — bloqueado: falta tienda/API key de pey
-- [ ] `lib/pey/client.ts` + tipos (solo lo confirmado en §6)
-- [ ] `POST /api/sales` (zod, `reserveNumRef`, `POST /codi/qr`, `sales` + `publicSales`)
-- [ ] `/panel/ventas/nueva` y `/cobro/[saleId]` con QR desde `qrString`
-- [ ] (local) Prueba real con $0.01
+## H3 · Cobro QR real (6 dic) — código listo; prueba real bloqueada por API key de pey
+- [x] (cloud) `lib/pey/client.ts` + tipos (confirmado contra OpenAPI de pey)
+- [x] (cloud) `POST /api/sales` (zod, `reserveNumRef`, `POST /codi/qr`, `sales` + `publicSales`)
+- [x] (cloud) `/login`, guard del panel, `/panel/ventas/nueva` y `/cobro/[saleId]` con QR desde `qrString`
+- [x] (cloud) `firestore.rules`
+- [ ] (Diego) Publicar `firestore.rules` en Firebase (consola → Firestore → Reglas)
+- [ ] (Diego) Crear tienda en pey y cargar `PEY_API_KEY` (Secret) en Vercel; opcional `SELLER_EMAILS`
+- [ ] (Diego/local) Prueba real: venta de $0.01 → QR escaneable en `/cobro/[id]`
 
 ## H4 · Webhook real (7 dic)
 - [ ] `POST /api/webhooks/pey` (firma, idempotencia, `markPaid`) + tests §9.3

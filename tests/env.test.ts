@@ -48,8 +48,16 @@ describe("env", () => {
     }
   });
 
+  it("parses the seller allowlist", () => {
+    expect(serverEnv({ ...full, SELLER_EMAILS: " Demo@Cuadralo.mx, b@x.mx ," }).SELLER_EMAILS).toEqual([
+      "demo@cuadralo.mx",
+      "b@x.mx",
+    ]);
+    expect(serverEnv(full).SELLER_EMAILS).toEqual([]);
+  });
+
   it("reports integration status as booleans only", () => {
-    expect(envStatus({})).toEqual({ pey: false, firebase: false, facturapi: false });
-    expect(envStatus(full)).toEqual({ pey: true, firebase: true, facturapi: true });
+    expect(envStatus({})).toEqual({ pey: false, peyWebhook: false, firebase: false, facturapi: false });
+    expect(envStatus(full)).toEqual({ pey: true, peyWebhook: true, firebase: true, facturapi: true });
   });
 });

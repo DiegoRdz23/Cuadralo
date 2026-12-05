@@ -97,3 +97,9 @@ Llena los mismos valores. Para la private key en `.env.local`, ponla **en una so
 Pega eso después de `FIREBASE_PRIVATE_KEY=`. Luego `npm run dev` y abre http://localhost:3000/api/health.
 
 `.env.local` ya está en `.gitignore`; confírmalo con `git status` (no debe aparecer).
+
+## 8. Reglas de Firestore (H3)
+
+1. Firebase → **Firestore Database → Reglas**.
+2. Borra lo que haya y pega el contenido de `firestore.rules` del repo. **Publicar**.
+3. Opcional, para que nadie más cree cuentas: **Authentication → Configuración → Acciones del usuario** y desmarca "Habilitar creación (registro)". Y/o en Vercel agrega `SELLER_EMAILS` (Config) con el correo de la cuenta demo.

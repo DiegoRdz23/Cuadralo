@@ -4,6 +4,22 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-05 · cloud · H3 Cobro QR (rama `cloud/h3-qr`)
+
+**Quedó**
+- `POST /codi/qr` confirmado contra el OpenAPI de pey (`docs/plans/H3.md`).
+- `lib/pey/client.ts`: errores tipados y mensajes en español (cuenta no activa, sin cuenta ligada, límite, mantenimiento).
+- `POST /api/sales`: ID token de Firebase + lista blanca `SELLER_EMAILS` (opcional) → zod → `numRef` con transacción → pey → `sales` + `publicSales` en lote. Si pey falla no se guarda nada.
+- `/login` (cuenta demo opcional con `NEXT_PUBLIC_DEMO_EMAIL/PASSWORD` en `DEMO_MODE`), guard del panel y botón Salir.
+- `/panel/ventas/nueva`: concepto (≤ 40), monto, datos fiscales opcionales (RFC, régimen, CP, uso CFDI, correo).
+- `/cobro/[saleId]`: público, escucha `publicSales/{id}` con `onSnapshot`, QR 300 px, monto grande, cuenta regresiva (15 min), estados Pagada/Vencida/Monto distinto listos para H4.
+- `firestore.rules`: `publicSales` solo `get`, `sales` lectura autenticada, todo lo demás solo servidor.
+- Verificación: lint ✅, typecheck ✅, test ✅ (22), build ✅, e2e ✅ (8), shots ✅.
+
+**No probado aún (sin API key de pey):** el ciclo real crear venta → QR. Falta que Diego cargue `PEY_API_KEY` y publique las reglas.
+
+---
+
 ## 2026-12-05 · cloud · H2 Dirección y sistema de diseño (rama `cloud/h2-design`)
 
 **Quedó**
