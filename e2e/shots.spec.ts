@@ -5,6 +5,7 @@ const routes = [
   { name: "landing", path: "/" },
   { name: "panel", path: "/panel" },
   { name: "panel-nueva", path: "/panel/ventas/nueva" },
+  { name: "ayuda-codi", path: "/ayuda/codi" },
 ];
 
 for (const r of routes) {
