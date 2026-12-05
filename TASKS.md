@@ -13,10 +13,10 @@ Marca con tu rol antes de empezar: `- [ ] (cloud) …` / `- [ ] (local) …`. De
 - [ ] (Diego) Env vars en Vercel (Preview + Production) y `.env.local`
 
 ## H2 · Dirección y sistema de diseño (5–6 dic)
-- [ ] `docs/design/direction.md`
-- [ ] `src/styles/tokens.css` + mapeo Tailwind
-- [ ] Componentes base: Card, Badge, Money, StatusPill, QrPanel, EmptyState (`npx shadcn add` desde local)
-- [ ] Landing y layout del panel
+- [x] (cloud) `docs/design/direction.md`
+- [x] (cloud) `src/styles/tokens.css` + mapeo Tailwind
+- [x] (cloud) Componentes base: Card, Money, StatusPill, QrPanel, EmptyState, KpiCard, SaleRow (`docs/design/components.md`)
+- [x] (cloud) Landing y layout del panel (panel aún sin auth: llega en H3/H5)
 
 ## H3 · Cobro QR real (6 dic) — bloqueado: falta tienda/API key de pey
 - [ ] `lib/pey/client.ts` + tipos (solo lo confirmado en §6)

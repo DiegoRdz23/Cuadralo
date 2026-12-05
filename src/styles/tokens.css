@@ -1,0 +1,38 @@
+/* Cuádralo design tokens. See docs/design/direction.md. */
+:root {
+  --c-ink: #12343b;
+  --c-paper: #f3f6f2;
+  --c-sheet: #ffffff;
+  --c-grid: #d3ded8;
+  --c-paid: #2fbf71;
+  --c-paid-ink: #17784a;
+  --c-pending: #f2b33d;
+  --c-pending-ink: #7a5200;
+  --c-alert: #c2372f;
+  --c-muted: #5b7072;
+
+  --shadow-sheet: 0 1px 0 var(--c-grid), 0 12px 24px -16px rgb(18 52 59 / 0.35);
+  --grid-size: 16px;
+  --duration-pay: 500ms;
+
+  /* shadcn/ui semantic tokens mapped onto the brand palette */
+  --radius: 0.625rem;
+  --background: var(--c-paper);
+  --foreground: var(--c-ink);
+  --card: var(--c-sheet);
+  --card-foreground: var(--c-ink);
+  --popover: var(--c-sheet);
+  --popover-foreground: var(--c-ink);
+  --primary: var(--c-ink);
+  --primary-foreground: #ffffff;
+  --secondary: #e4ece7;
+  --secondary-foreground: var(--c-ink);
+  --muted: #e4ece7;
+  --muted-foreground: var(--c-muted);
+  --accent: #e4ece7;
+  --accent-foreground: var(--c-ink);
+  --destructive: var(--c-alert);
+  --border: var(--c-grid);
+  --input: #b9c9c0;
+  --ring: #2b7a8a;
+}

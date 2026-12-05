@@ -3,35 +3,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * Base shadcn/ui tokens (neutral). H2 replaces these with Cuádralo's own
- * palette in src/styles/tokens.css; keep variable names so components keep working.
- */
-:root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-}
+@import "../styles/tokens.css";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -54,6 +29,16 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --color-ink: var(--c-ink);
+  --color-paper: var(--c-paper);
+  --color-sheet: var(--c-sheet);
+  --color-grid: var(--c-grid);
+  --color-paid: var(--c-paid);
+  --color-paid-ink: var(--c-paid-ink);
+  --color-pending: var(--c-pending);
+  --color-pending-ink: var(--c-pending-ink);
+  --color-alert: var(--c-alert);
+  --shadow-sheet: var(--shadow-sheet);
 }
 
 @layer base {
@@ -63,4 +48,17 @@
   body {
     @apply bg-background text-foreground;
   }
+  h1, h2, h3 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Graph-paper background ("cuadro chico"). Only for ledger-like surfaces. */
+@utility grid-paper {
+  background-color: var(--c-sheet);
+  background-image:
+    linear-gradient(to right, rgb(211 222 216 / 0.6) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(211 222 216 / 0.6) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
 }
