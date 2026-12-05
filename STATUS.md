@@ -21,6 +21,9 @@ Una entrada por sesión, la más reciente arriba.
 - El agente `cloud` no alcanza `ui.shadcn.com` ni `api.vercel.com` desde su shell: componentes shadcn nuevos se agregan desde la compu de Diego (o a mano); el deploy va por el MCP de Vercel o por la integración Git.
 - En contenedores con Chromium preinstalado: `$env:PW_CHROMIUM_PATH` / `PW_CHROMIUM_PATH` para Playwright.
 
+**Deploy**
+- Vercel (proyecto `cuadralo`, equipo de Diego), Production desde `main`: https://cuadralo-seven.vercel.app
+- Verificado sin sesión: `/` carga la landing; `/api/health` → `{"ok":true,"env":{"pey":false,"firebase":false,"facturapi":false}}` (esperado: aún no hay env vars).
+
 **Falta / bloqueos**
-- Deploy en Vercel con link público (ver entrada siguiente cuando exista).
 - Diego: crear proyecto Firebase y cargar env vars en Vercel (Preview y Production). Nada de pey todavía: falta conectar tienda y sacar API key.

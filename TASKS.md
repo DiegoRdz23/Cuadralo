@@ -8,7 +8,7 @@ Marca con tu rol antes de empezar: `- [ ] (cloud) …` / `- [ ] (local) …`. De
 - [x] (cloud) Firebase admin/client
 - [x] (cloud) `GET /api/health`
 - [x] (cloud) Vitest + Playwright (`test`, `e2e`, `shots`)
-- [ ] (cloud) Proyecto en Vercel conectado al repo + link público
+- [x] (Diego/cloud) Proyecto en Vercel conectado al repo + link público: https://cuadralo-seven.vercel.app
 - [ ] (Diego) Proyecto Firebase (Auth email/contraseña + Firestore) y service account
 - [ ] (Diego) Env vars en Vercel (Preview + Production) y `.env.local`
 

@@ -4,6 +4,7 @@ Cobra con CoDi y amarra cada pago con su factura. Proyecto para Hackatón Méxic
 
 Cada venta nace con su propio cobro CoDi (API de pey). Cuando el cliente paga desde su banco, el webhook de pey indica qué venta se pagó; Cuádralo la marca como pagada en vivo y timbra el CFDI (Facturapi).
 
+- Demo: https://cuadralo-seven.vercel.app
 - Plan, reglas y arquitectura: [`CLAUDE.md`](./CLAUDE.md)
 - Estado: [`STATUS.md`](./STATUS.md) · Pendientes: [`TASKS.md`](./TASKS.md)
 
