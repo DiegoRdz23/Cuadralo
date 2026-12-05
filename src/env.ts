@@ -14,6 +14,9 @@ const nonEmpty = z.string().trim().min(1);
 export const peySchema = z.object({
   PEY_API_KEY: nonEmpty,
   PEY_API_BASE: z.url().default("https://api.pey.mx"),
+});
+
+export const peyWebhookSchema = z.object({
   PEY_WEBHOOK_SECRET: nonEmpty,
 });
 
@@ -37,9 +40,20 @@ export const appSchema = z.object({
     .enum(["true", "false"])
     .default("false")
     .transform((v) => v === "true"),
+  // Comma-separated seller emails allowed to create charges. Empty = any signed-in user.
+  SELLER_EMAILS: z
+    .string()
+    .optional()
+    .transform((v) =>
+      (v ?? "")
+        .split(",")
+        .map((e) => e.trim().toLowerCase())
+        .filter(Boolean),
+    ),
 });
 
 export const serverSchema = peySchema
+  .extend(peyWebhookSchema.shape)
   .extend(facturapiSchema.shape)
   .extend(firebaseAdminSchema.shape)
   .extend(appSchema.shape);
@@ -50,6 +64,13 @@ export const clientSchema = z.object({
   NEXT_PUBLIC_FIREBASE_PROJECT_ID: nonEmpty,
   NEXT_PUBLIC_FIREBASE_APP_ID: nonEmpty,
 });
+
+/** Optional demo credentials shown on /login when DEMO_MODE is on (demo account only). */
+export function demoCredentials(): { email: string; password: string } | null {
+  const email = process.env.NEXT_PUBLIC_DEMO_EMAIL;
+  const password = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
+  return email && password ? { email, password } : null;
+}
 
 export type ServerEnv = z.infer<typeof serverSchema>;
 export type ClientEnv = z.infer<typeof clientSchema>;
@@ -86,6 +107,14 @@ export function peyEnv(source: Source = process.env) {
   return parseOrThrow(peySchema, source);
 }
 
+export function peyWebhookEnv(source: Source = process.env) {
+  return parseOrThrow(peyWebhookSchema, source);
+}
+
+export function appEnv(source: Source = process.env) {
+  return parseOrThrow(appSchema, source);
+}
+
 export function facturapiEnv(source: Source = process.env) {
   return parseOrThrow(facturapiSchema, source);
 }
@@ -108,6 +137,7 @@ export function envStatus(source: Source = process.env) {
   const ok = (schema: z.ZodType) => schema.safeParse(source).success;
   return {
     pey: ok(peySchema),
+    peyWebhook: ok(peyWebhookSchema),
     firebase: ok(firebaseAdminSchema) && ok(clientSchema),
     facturapi: ok(facturapiSchema),
   };

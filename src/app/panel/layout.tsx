@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Logo } from "@/components/cuadralo/logo";
+import { AuthGate } from "./auth-gate";
 import { PanelNav } from "./panel-nav";
+import { SignOutButton } from "./sign-out-button";
 
-// TODO(H3/H5): protect with Firebase Auth (demo credentials on /login in DEMO_MODE).
 export default function PanelLayout({ children }: LayoutProps<"/panel">) {
   return (
     <div className="flex flex-1 flex-col">
@@ -11,10 +12,15 @@ export default function PanelLayout({ children }: LayoutProps<"/panel">) {
           <Link href="/" className="rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
             <Logo />
           </Link>
-          <PanelNav />
+          <div className="flex items-center gap-1">
+            <PanelNav />
+            <SignOutButton />
+          </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
+        <AuthGate>{children}</AuthGate>
+      </main>
     </div>
   );
 }

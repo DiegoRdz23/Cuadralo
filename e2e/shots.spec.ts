@@ -3,8 +3,7 @@ import { test } from "@playwright/test";
 // Screenshots of key screens for design critique. Add routes as they ship.
 const routes = [
   { name: "landing", path: "/" },
-  { name: "panel", path: "/panel" },
-  { name: "panel-nueva", path: "/panel/ventas/nueva" },
+  { name: "login", path: "/login" },
 ];
 
 for (const r of routes) {

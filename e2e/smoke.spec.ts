@@ -13,8 +13,14 @@ test("health reports booleans only", async ({ request }) => {
   for (const v of Object.values(body.env)) expect(typeof v).toBe("boolean");
 });
 
-test("panel renders its empty state", async ({ page }) => {
+test("panel redirects to login when signed out", async ({ page }) => {
   await page.goto("/panel");
-  await expect(page.getByRole("heading", { name: "Ventas de hoy" })).toBeVisible();
-  await expect(page.getByText("Aún no hay ventas hoy")).toBeVisible();
+  await expect(page).toHaveURL(/\/login\?next=%2Fpanel/);
+  await expect(page.getByRole("heading", { name: "Entra a tu panel" })).toBeVisible();
+});
+
+test("POST /api/sales requires a session", async ({ request }) => {
+  const res = await request.post("/api/sales", { data: { concept: "x", amount: 1 } });
+  expect(res.status()).toBe(401);
+  expect((await res.json()).error.code).toBe("UNAUTHORIZED");
 });

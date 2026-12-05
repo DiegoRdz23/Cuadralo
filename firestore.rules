@@ -1,0 +1,23 @@
+rules_version = '2';
+
+// Cuádralo: every write goes through the server (firebase-admin bypasses these rules).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Public charge screen: read one doc by id; no listing.
+    match /publicSales/{saleId} {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Seller panel: private sales (tax data) only for signed-in users.
+    match /sales/{saleId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Everything else (counters, webhookEvents, invoiceRequests): server only.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
