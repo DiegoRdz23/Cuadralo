@@ -59,21 +59,21 @@ Cuando termines con Vercel y `.env.local`, borra el `.json` (o muévelo a tu ges
 ## 6. Cargar todo en Vercel
 
 1. https://vercel.com → proyecto **cuadralo** → **Settings → Environment Variables**.
-2. Agrega cada variable con **Environments: Production y Preview** marcados (Development opcional). Marca **Sensitive** en las secretas.
+2. Agrega cada variable con **Environments: Production y Preview** marcados (Development no hace falta: lo cubre `.env.local`). En **Type**, elige **Secret** o **Config** según la tabla. Si Vercel avisa "Keep This Value Private" en una `NEXT_PUBLIC_*`, dale **Change to Config**: la config web de Firebase es pública por diseño.
 
-| Variable | Valor | Sensitive |
+| Variable | Valor | Type |
 |---|---|---|
-| `NEXT_PUBLIC_FIREBASE_API_KEY` | paso 4 | No |
-| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | paso 4 | No |
-| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | paso 4 | No |
-| `NEXT_PUBLIC_FIREBASE_APP_ID` | paso 4 | No |
-| `FIREBASE_PROJECT_ID` | paso 5 | No |
-| `FIREBASE_CLIENT_EMAIL` | paso 5 | Sí |
-| `FIREBASE_PRIVATE_KEY` | paso 5 | **Sí** |
-| `NEXT_PUBLIC_APP_URL` | `https://cuadralo-seven.vercel.app` | No |
-| `DEMO_MODE` | `true` | No |
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | paso 4 | Config |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | paso 4 | Config |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | paso 4 | Config |
+| `NEXT_PUBLIC_FIREBASE_APP_ID` | paso 4 | Config |
+| `FIREBASE_PROJECT_ID` | paso 5 | Config |
+| `FIREBASE_CLIENT_EMAIL` | paso 5 | Secret |
+| `FIREBASE_PRIVATE_KEY` | paso 5 | **Secret** |
+| `NEXT_PUBLIC_APP_URL` | `https://cuadralo-seven.vercel.app` | Config |
+| `DEMO_MODE` | `true` | Config |
 
-Las de pey (`PEY_API_KEY`, `PEY_WEBHOOK_SECRET`, `PEY_API_BASE`) y `FACTURAPI_KEY` se agregan cuando existan; `PEY_API_BASE` es opcional (default `https://api.pey.mx`).
+Las de pey (`PEY_API_KEY`, `PEY_WEBHOOK_SECRET`, `PEY_API_BASE`) y `FACTURAPI_KEY` se agregan cuando existan, como **Secret**; `PEY_API_BASE` es opcional (default `https://api.pey.mx`).
 
 Tip: Vercel permite pegar un bloque `CLAVE=valor` en el primer campo y separa todo solo; útil para las `NEXT_PUBLIC_*`. La private key pégala aparte.
 
