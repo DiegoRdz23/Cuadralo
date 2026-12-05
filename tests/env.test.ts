@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { EnvError, envStatus, firebaseAdminEnv, serverEnv } from "@/env";
+
+const full = {
+  PEY_API_KEY: "k",
+  PEY_WEBHOOK_SECRET: "whsec_x",
+  FACTURAPI_KEY: "sk_test_x",
+  FIREBASE_PROJECT_ID: "p",
+  FIREBASE_CLIENT_EMAIL: "svc@p.iam.gserviceaccount.com",
+  FIREBASE_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----\\n",
+  NEXT_PUBLIC_FIREBASE_API_KEY: "a",
+  NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: "p.firebaseapp.com",
+  NEXT_PUBLIC_FIREBASE_PROJECT_ID: "p",
+  NEXT_PUBLIC_FIREBASE_APP_ID: "1:2:web:3",
+  DEMO_MODE: "true",
+};
+
+describe("env", () => {
+  it("parses a complete server env with defaults", () => {
+    const env = serverEnv(full);
+    expect(env.PEY_API_BASE).toBe("https://api.pey.mx");
+    expect(env.DEMO_MODE).toBe(true);
+  });
+
+  it("restores newlines in the Firebase private key", () => {
+    expect(firebaseAdminEnv(full).FIREBASE_PRIVATE_KEY).toContain("\nabc\n");
+  });
+
+  it("lists missing keys without leaking values", () => {
+    const rest: Record<string, string> = { ...full };
+    delete rest.PEY_API_KEY;
+    try {
+      serverEnv({ ...rest, FACTURAPI_KEY: "" });
+      throw new Error("should have thrown");
+    } catch (e) {
+      expect(e).toBeInstanceOf(EnvError);
+      expect((e as EnvError).missing.sort()).toEqual(["FACTURAPI_KEY", "PEY_API_KEY"]);
+      expect((e as Error).message).not.toContain("whsec_x");
+    }
+  });
+
+  it("reports integration status as booleans only", () => {
+    expect(envStatus({})).toEqual({ pey: false, firebase: false, facturapi: false });
+    expect(envStatus(full)).toEqual({ pey: true, firebase: true, facturapi: true });
+  });
+});
