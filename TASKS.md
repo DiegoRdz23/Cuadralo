@@ -9,8 +9,9 @@ Marca con tu rol antes de empezar: `- [ ] (cloud) …` / `- [ ] (local) …`. De
 - [x] (cloud) `GET /api/health`
 - [x] (cloud) Vitest + Playwright (`test`, `e2e`, `shots`)
 - [x] (Diego/cloud) Proyecto en Vercel conectado al repo + link público: https://cuadralo-seven.vercel.app
-- [ ] (Diego) Proyecto Firebase (Auth email/contraseña + Firestore) y service account
-- [ ] (Diego) Env vars en Vercel (Preview + Production) y `.env.local`
+- [x] (Diego) Proyecto Firebase (Auth email/contraseña + Firestore) y service account
+- [x] (Diego) Env vars de Firebase en Vercel (Preview + Production); `/api/health` → firebase: true (5 dic)
+- [ ] (Diego) `.env.local` en su compu
 
 ## H2 · Dirección y sistema de diseño (5–6 dic)
 - [x] (cloud) `docs/design/direction.md`
