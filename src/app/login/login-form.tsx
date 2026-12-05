@@ -32,7 +32,12 @@ export function LoginForm({ demo }: { demo: { email: string; password: string } 
     setError(null);
     try {
       await signInWithEmailAndPassword(clientAuth(), e, p);
-      router.replace(next?.startsWith("/panel") ? next : "/panel");
+      const target = next?.startsWith("/panel") ? next : "/panel";
+      router.replace(target);
+      // Fallback: a client navigation from a stale deployment can stall; force a full load.
+      window.setTimeout(() => {
+        if (window.location.pathname === "/login") window.location.assign(target);
+      }, 4000);
     } catch (err) {
       setError(loginError(err));
       setPending(false);
