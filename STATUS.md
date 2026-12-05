@@ -4,6 +4,22 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-05 · cloud · H2 Dirección y sistema de diseño (rama `cloud/h2-design`)
+
+**Quedó**
+- Dirección "libreta de cuadro chico": tinta azul petróleo sobre papel verdoso, verde = pagada, ámbar = pendiente. Schibsted Grotesk como única familia. Ver `docs/design/direction.md`.
+- Tokens en `src/styles/tokens.css`, mapeados a shadcn y a Tailwind.
+- Componentes en `src/components/cuadralo/` (ver `docs/design/components.md`) y `ui/card.tsx`.
+- Landing real (`/`) con una ilustración de libreta donde una venta pasa de Pendiente a Pagada.
+- Layout del panel (`/panel`, `/panel/ventas/nueva`, `/panel/mesa`) con KPIs en cero y estados vacíos. **Sin auth todavía.**
+- `npm run typecheck` ahora corre `next typegen` primero (tipos de rutas).
+- Verificación: lint ✅, typecheck ✅, test ✅ (8/8), build ✅, e2e ✅ (6/6), shots ✅. Contraste AA revisado.
+
+**Falta**
+- QR real de `/cobro/[id]` (H3) usa `QrPanel`.
+
+---
+
 ## 2026-12-05 · cloud · H1 Andamiaje
 
 **Quedó**
