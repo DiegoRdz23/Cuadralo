@@ -4,6 +4,20 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-05 · cloud · H10 Borradores de entregables (rama `claude/project-thread-qyj829`)
+
+**Quedó**
+- `docs/entregables/`: descripción (485/500 palabras), guion del video (meta 2:45), `THIRD_PARTY.md` desde `package.json`, `TESTING.md` (959/1000) y checklist contra §10 de las reglas.
+- `count-words.mjs` para revisar los límites (`node docs/entregables/count-words.mjs`).
+- Lo no construido lleva marca `[PENDIENTE Hx]`; datos faltantes van como `‹…›`.
+- Verificación: lint ✅, test ✅ (8/8). Solo documentación; no toca `src/`.
+
+**Falta**
+- Confirmar integrantes (¿tercero?) antes del cierre de postulación: **10 dic, 23:59 CDMX**.
+- Credenciales demo, link del repo y contacto en `TESTING.md`. Quitar marcas conforme avancen H3–H7.
+
+---
+
 ## 2026-12-05 · cloud · H2 Dirección y sistema de diseño (rama `cloud/h2-design`)
 
 **Quedó**
