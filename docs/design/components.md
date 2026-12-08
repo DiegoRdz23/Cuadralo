@@ -16,4 +16,6 @@ Tokens en `src/styles/tokens.css` (mapeados a Tailwind en `globals.css`: `bg-ink
 | `Logo` | `cuadralo/logo.tsx` | — | Cuadro con palomita verde |
 | `LedgerPreview` | `cuadralo/ledger-preview.tsx` | — | Solo landing: ilustración con un único cambio Pendiente → Pagada |
 
+Foco: anillo `ring` sólido de 3 px con separación de 2 px (4.5:1 sobre papel). Borde de campos `--input` 3.69:1 sobre blanco. Ver `a11y-review-h9.md`.
+
 Contraste verificado (WCAG AA, texto normal ≥ 4.5:1): muted/paper 4.81, pending-ink/blanco 6.92, paid-ink/blanco 5.49, tinta/verde 5.58, tinta/ámbar 7.15, blanco/rojo 5.41.

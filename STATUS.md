@@ -4,6 +4,19 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-05 · cloud · H9 Ayuda de CoDi y revisión de accesibilidad (rama `claude/project-thread-dz2k4c`)
+
+**Quedó**
+- `/ayuda/codi`: guía para quien paga (activar CoDi una vez, pagar el QR en 4 pasos, "paga una sola vez", dónde está CoDi en BBVA/Banamex/Santander/HSBC, preguntas frecuentes). Todo sale de Banxico, Banamex, BBVA y Expansión; las fuentes están al pie de la página en APA.
+- Revisión de diseño y a11y de la landing y componentes base: `docs/design/a11y-review-h9.md`. Arreglados los 4 hallazgos altos: anillo de foco visible (1.97 → 4.5:1), borde de inputs (1.72 → 3.69:1), botón del header a 44 px, enlace a la ayuda desde la landing.
+- `e2e/ayuda.spec.ts` (enlace, contenido, altura ≥ 44 px) incluido en `npm run e2e`; captura `ayuda-codi` en `shots`.
+- Verificación: lint ✅, typecheck ✅, test ✅ (8/8), build ✅, e2e ✅ (12/12), shots ✅.
+
+**No confirmado**
+- Cuánto tarda la activación de CoDi: ninguna fuente oficial lo dice. La página solo dice "no siempre es inmediata" (nos pasó en BBVA).
+
+---
+
 ## 2026-12-05 · cloud · H6 CFDI Modo A (rama `claude/project-thread-ei59jb`, basada en `cloud/h3-qr`)
 
 **Quedó**
