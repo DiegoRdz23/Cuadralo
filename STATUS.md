@@ -4,6 +4,79 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-08 · cloud · Integración para trabajar en equipo (rama `claude/project-thread-vocu8q`)
+
+**Quedó**
+- Una sola rama con todo lo abierto: H4 (#4, webhook + arreglo de login), H6 (#6, Facturapi), H9 (#5, ayuda CoDi + a11y) y H10 (#3, entregables) fusionados sobre `main`. Conflictos solo en `STATUS.md`, `TASKS.md` y `e2e/shots.spec.ts` (se conservaron ambos lados).
+- Webhook conectado a `issueInvoiceForSale` con `after()` (responde 2xx a pey y timbra después).
+- Login: el cleanup de `pending` pasa a `useLayoutEffect` (plan acordado del bug de Activity).
+- `docs/setup/equipo-git.md`: clonar/actualizar en PowerShell, `.env.local`, convención de ramas y PRs.
+- Verificación: lint ✅, typecheck ✅, test ✅ (60), build ✅, e2e ✅ (16, con `PW_CHROMIUM_PATH`).
+- Revisión de secretos en todo el historial: sin llaves reales (solo valores falsos en tests); `.env*` ignorado salvo `.env.example`.
+
+**Falta:** ciclo real de pey (QR → pago $0.01 → webhook → PAID) y timbrado real: no se han corrido.
+
+---
+
+## 2026-12-05 · cloud · H10 Borradores de entregables (rama `claude/project-thread-qyj829`)
+
+**Quedó**
+- `docs/entregables/`: descripción (485/500 palabras), guion del video (meta 2:45), `THIRD_PARTY.md` desde `package.json`, `TESTING.md` (959/1000) y checklist contra §10 de las reglas.
+- `count-words.mjs` para revisar los límites (`node docs/entregables/count-words.mjs`).
+- Lo no construido lleva marca `[PENDIENTE Hx]`; datos faltantes van como `‹…›`.
+- Verificación: lint ✅, test ✅ (8/8). Solo documentación; no toca `src/`.
+
+**Falta**
+- Confirmar integrantes (¿tercero?) antes del cierre de postulación: **10 dic, 23:59 CDMX**.
+- Credenciales demo, link del repo y contacto en `TESTING.md`. Quitar marcas conforme avancen H3–H7.
+
+---
+
+## 2026-12-05 · cloud · H9 Ayuda de CoDi y revisión de accesibilidad (rama `claude/project-thread-dz2k4c`)
+
+**Quedó**
+- `/ayuda/codi`: guía para quien paga (activar CoDi una vez, pagar el QR en 4 pasos, "paga una sola vez", dónde está CoDi en BBVA/Banamex/Santander/HSBC, preguntas frecuentes). Todo sale de Banxico, Banamex, BBVA y Expansión; las fuentes están al pie de la página en APA.
+- Revisión de diseño y a11y de la landing y componentes base: `docs/design/a11y-review-h9.md`. Arreglados los 4 hallazgos altos: anillo de foco visible (1.97 → 4.5:1), borde de inputs (1.72 → 3.69:1), botón del header a 44 px, enlace a la ayuda desde la landing.
+- `e2e/ayuda.spec.ts` (enlace, contenido, altura ≥ 44 px) incluido en `npm run e2e`; captura `ayuda-codi` en `shots`.
+- Verificación: lint ✅, typecheck ✅, test ✅ (8/8), build ✅, e2e ✅ (12/12), shots ✅.
+
+**No confirmado**
+- Cuánto tarda la activación de CoDi: ninguna fuente oficial lo dice. La página solo dice "no siempre es inmediata" (nos pasó en BBVA).
+
+---
+
+## 2026-12-05 · cloud · H6 CFDI Modo A (rama `claude/project-thread-ei59jb`, basada en `cloud/h3-qr`)
+
+**Quedó**
+- `src/lib/invoices/`: `InvoiceProvider` + `FacturapiProvider` (SDK oficial 6.1, solo lo confirmado en sus tipos) + servicio + store de Firestore.
+- **`issueInvoiceForSale(saleId)`** (`@/lib/invoices`): para el webhook de H4 después de `markPaid`. Nunca lanza y nunca cambia el estado del pago. Idempotente: candado de 60 s en la venta, `idempotency_key` por intento, recupera por `external_id` si un intento quedó a medias, y si Facturapi responde pending (202) consulta en vez de re-crear.
+- Al timbrar: `invoice.status = ISSUED` (+ `providerId`, `uuid`, `verificationUrl`) y envío por correo. Si el correo falla queda `ISSUED` con `emailError`. Si el timbrado falla: `FAILED` con mensaje en español; la venta sigue `PAID`.
+- `publicSales/{id}.invoiceStatus` como espejo (sin datos fiscales) para que `/cobro` pueda mostrar "Factura enviada".
+- `POST /api/sales/[id]/invoice/retry` ("Reintentar factura") y `POST /api/sales/[id]/invoice/download` `{ format: "pdf" | "xml" }` → `{ url }` (enlace temporal, no se guarda). Ambos con ID token del vendedor.
+- `FACTURAPI_PRODUCT_KEY` opcional en `env.ts` y `.env.example`.
+- Verificación: lint ✅, typecheck ✅, test ✅ (46; 24 nuevos), build ✅.
+
+**No probado aún:** timbrado real (falta `FACTURAPI_KEY` test en Vercel) y el disparo desde el webhook (H4). Botones del panel (Reintentar / PDF / XML) llegan con H5.
+
+**TODO(confirm)**: `payment_form` 03, `product_key` 01010101, IVA 16 % incluido sin retenciones, si test exige CSD y si manda correo real.
+
+---
+
+## 2026-12-05 · cloud · H4 Webhook de pey (rama `cloud/h4-webhook`)
+
+**Quedó**
+- `POST /api/webhooks/pey`: verifica la firma Standard Webhooks sobre el body crudo (401 si no cuadra; 503 si falta `PEY_WEBHOOK_SECRET`).
+- Idempotencia con `webhookEvents/{webhook-id}` (`create()`); si el proceso falla se libera para que el reintento de pey entre (500).
+- Localiza la venta por `externalMetadata.saleId`, luego `codiQrId`, luego `numRef`.
+- `applyPayment` en transacción: `PAID` (guarda `paidAt`, `paidAmount`, `peyTransactionId`), `AMOUNT_MISMATCH`, o `extraPayments++` si ya estaba pagada. Actualiza `publicSales` → `/cobro/[id]` pasa a "Pagada" en vivo.
+- No guarda `clabe`, `bankCode`, `accountType`, `trackingKey` ni el payload crudo.
+- Modo A con datos fiscales llama al hook de factura (vacío hasta que H6 entregue `issueInvoiceForSale`); si la factura falla, el pago sigue PAID.
+- Tests: 14 nuevos (firma, duplicado, doble pago, monto distinto, venta inexistente, tipos ignorados, fallo de factura, reintento). Verificación: lint ✅, typecheck ✅, test ✅ (36), build ✅, e2e ✅ (10).
+
+**Falta (Diego):** crear el webhook en el portal de pey apuntando a `https://cuadralo-seven.vercel.app/api/webhooks/pey`, cargar `PEY_WEBHOOK_SECRET` (Secret) en Vercel y pagar un QR de $0.01. **El ciclo real no se ha corrido.**
+
+---
+
 ## 2026-12-05 · cloud · H3 Cobro QR (rama `cloud/h3-qr`)
 
 **Quedó**

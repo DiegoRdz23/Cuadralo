@@ -3,9 +3,10 @@
 import { FirebaseError } from "firebase/app";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { clientAuth } from "@/lib/firebase/client";
+import { useAuthUser } from "@/lib/firebase/use-auth";
 
 const inputCls =
   "h-11 w-full rounded-md border border-input bg-sheet px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40";
@@ -26,13 +27,27 @@ export function LoginForm({ demo }: { demo: { email: string; password: string } 
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const user = useAuthUser();
+  const target = next?.startsWith("/panel") ? next : "/panel";
+
+  // Already signed in (or the route was kept alive after a sign-in): go to the panel.
+  useEffect(() => {
+    if (user) router.replace(target);
+  }, [user, router, target]);
+
+  // Next keeps this route alive while hidden; don't come back stuck on "Entrando…".
+  useLayoutEffect(() => () => setPending(false), []);
 
   async function signIn(e: string, p: string) {
     setPending(true);
     setError(null);
     try {
       await signInWithEmailAndPassword(clientAuth(), e, p);
-      router.replace(next?.startsWith("/panel") ? next : "/panel");
+      router.replace(target);
+      // Fallback: a client navigation from a stale deployment can stall; force a full load.
+      window.setTimeout(() => {
+        if (window.location.pathname === "/login") window.location.assign(target);
+      }, 4000);
     } catch (err) {
       setError(loginError(err));
       setPending(false);

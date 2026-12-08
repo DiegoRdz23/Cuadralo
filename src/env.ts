@@ -22,6 +22,13 @@ export const peyWebhookSchema = z.object({
 
 export const facturapiSchema = z.object({
   FACTURAPI_KEY: nonEmpty,
+  // Optional SAT product key for invoice items (see lib/invoices/facturapi.ts).
+  FACTURAPI_PRODUCT_KEY: z
+    .string()
+    .trim()
+    .regex(/^\d{8}$/)
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
 });
 
 export const firebaseAdminSchema = z.object({

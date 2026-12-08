@@ -33,6 +33,6 @@
   --accent-foreground: var(--c-ink);
   --destructive: var(--c-alert);
   --border: var(--c-grid);
-  --input: #b9c9c0;
+  --input: #748a81; /* form field border: 3.7:1 on white, 3.4:1 on paper (WCAG 1.4.11) */
   --ring: #2b7a8a;
 }

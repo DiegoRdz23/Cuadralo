@@ -57,6 +57,8 @@ El trabajo se reparte entre dos agentes que comparten **un repo en GitHub** y **
 | Fuerte en | Andamiaje, UI completa, modelo de datos, tests, refactors largos, deploys, leer logs de Vercel, trabajar mientras Diego no está | Integración real con pey (QR, webhook con túnel, pagos de $0.01), Facturapi con llave real, depurar contra servicios reales |
 | Ramas | `cloud/<hito>-<tema>` | `local/<hito>-<tema>` |
 
+Las personas usan `diego/<hito>-<tema>` y `silvestre/<hito>-<tema>`. Flujo de ramas, PRs y `.env.local` del equipo: `docs/setup/equipo-git.md`.
+
 **Cómo prueba el agente `cloud` lo que toca pey:** no puede llamar al API desde su shell. Despliega a un preview de Vercel (donde Diego ya cargó las env vars) y revisa runtime logs con el MCP de Vercel. Para el ciclo de pago le pide a Diego, en `STATUS.md` o en el chat, que pague el QR del preview.
 
 **Diego** captura las llaves en Vercel y en `.env.local`, paga los QR de prueba, aprueba PRs a `main` y decide alcance.
@@ -215,7 +217,8 @@ await facturapi.invoices.create({
   payment_form: '03', // TODO(confirm) con contador: CoDi liquida por SPEI → "03 Transferencia"
 });
 ```
-- `TODO(confirm)`: si el modo test timbra ante el SAT (decláralo honesto en la descripción); métodos exactos para **enviar por correo** y **descargar PDF/XML** (búscalos en la referencia; no los inventes); `product_key` de demo.
+- **Confirmado (H6, SDK 6.1):** modo test **no** envía al SAT ni tiene validez fiscal (decláralo en la descripción). Correo: `invoices.sendByEmail(id, { email })`. Descarga: `invoices.downloadPdfUrl(id)` / `downloadXmlUrl(id)` dan un enlace temporal que **no se guarda**. `202` = pending: no re-crear, consultar con `retrieve`. Detalle en `docs/plans/H6.md`; código en `src/lib/invoices/`.
+- `TODO(confirm)`: `product_key` de demo (hoy `01010101`, configurable con `FACTURAPI_PRODUCT_KEY`); si `sendByEmail` manda correo real en test; si test exige CSD cargado.
 - Si el timbrado falla, **el pago sigue PAID** y `invoice.status = 'FAILED'` con "Reintentar". Jamás revertir un pago por la factura.
 
 ---
@@ -244,7 +247,7 @@ interface Sale {
   createdAt: Timestamp; expiresAt: Timestamp; paidAt?: Timestamp;
   peyTransactionId?: string; paidAmount?: number; extraPayments?: number; // pagos repetidos al mismo QR
   customer?: { legalName: string; taxId: string; taxSystem: string; zip: string; email: string; cfdiUse: string };
-  invoice: { status: InvoiceStatus; providerId?: string; pdfUrl?: string; error?: string };
+  invoice: { status: InvoiceStatus; providerId?: string; uuid?: string; verificationUrl?: string; error?: string; attempts?: number; issuedAt?: Timestamp; emailedAt?: Timestamp; emailError?: string }; // sin pdfUrl: el enlace de Facturapi es temporal
 }
 ```
 
