@@ -67,6 +67,6 @@ El `Compare-Object` muestra variables que están en `.env.example` y te faltan e
   Conflictos en `STATUS.md`/`TASKS.md`: deja las dos versiones.
 - `STATUS.md`: una entrada fechada por sesión, la más reciente arriba.
 
-## 5. Reparto sugerido
+## 5. Reparto
 
-Los carriles se acuerdan en `TASKS.md`. Idea base: Diego con pey (QR, webhook, pagos de $0.01) y demo; Silvestre con facturación (Facturapi, CFDI, PDF/XML, Modo B).
+El reparto por día, los carriles de archivos y los nombres de rama están en `TASKS.md` → "Reparto 8–12 dic". Resumen: Diego con pey (cobro real, webhook, panel H5, demo, video, entregables); Silvestre con facturación (Facturapi real, UI de factura, Modo B H7), CI, e2e y accesibilidad final.

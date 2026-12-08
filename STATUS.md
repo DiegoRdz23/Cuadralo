@@ -4,6 +4,17 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-08 · cloud · Reparto de tareas Diego / Silvestre (rama `claude/project-thread-7snb6u`)
+
+**Quedó**
+- `TASKS.md` → "Reparto 8–12 dic": carriles por archivos (Diego: cobro, panel, demo, entregables; Silvestre: factura, Modo B, CI, e2e, a11y), contratos entre carriles, nombres de rama y plan día por día con los pendientes de Diego (pey, env vars, webhook, postulación, contactos, decisión del código C#, visibilidad del repo).
+- `docs/setup/equipo-git.md` §5 apunta al reparto.
+- Solo documentación; no toca `src/`.
+
+**Ojo:** el 12 dic es **sábado**. Congelar código vie 11 a las 18:00.
+
+---
+
 ## 2026-12-08 · cloud · Integración para trabajar en equipo (rama `claude/project-thread-vocu8q`)
 
 **Quedó**
