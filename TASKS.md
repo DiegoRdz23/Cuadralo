@@ -34,5 +34,12 @@ Marca con tu rol antes de empezar: `- [ ] (cloud) …` / `- [ ] (local) …`. De
 - [ ] (cloud) Conectar `issueInvoiceForSale` de H6 al webhook
 - [ ] (local) Ciclo real: QR → pago → webhook → PAID
 
-## H5–H10
+## H6 · CFDI Modo A (8 dic)
+- [x] (cloud) `lib/invoices` (InvoiceProvider + Facturapi) e `issueInvoiceForSale(saleId)` + tests — rama `claude/project-thread-ei59jb`
+- [x] (cloud) `POST /api/sales/[id]/invoice/retry` y `POST /api/sales/[id]/invoice/download`
+- [ ] (Diego) Cuenta Facturapi y `FACTURAPI_KEY` de **test** (`sk_test_…`) como Secret en Vercel (Preview + Production)
+- [ ] (H4) El webhook llama `issueInvoiceForSale(saleId)` después de `markPaid` en ventas `VENDOR`
+- [ ] (local) Prueba real: venta pagada → CFDI test → correo → PDF/XML
+
+## H5, H7–H10
 Ver `CLAUDE.md` §13.

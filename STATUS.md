@@ -4,6 +4,23 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-05 · cloud · H6 CFDI Modo A (rama `claude/project-thread-ei59jb`, basada en `cloud/h3-qr`)
+
+**Quedó**
+- `src/lib/invoices/`: `InvoiceProvider` + `FacturapiProvider` (SDK oficial 6.1, solo lo confirmado en sus tipos) + servicio + store de Firestore.
+- **`issueInvoiceForSale(saleId)`** (`@/lib/invoices`): para el webhook de H4 después de `markPaid`. Nunca lanza y nunca cambia el estado del pago. Idempotente: candado de 60 s en la venta, `idempotency_key` por intento, recupera por `external_id` si un intento quedó a medias, y si Facturapi responde pending (202) consulta en vez de re-crear.
+- Al timbrar: `invoice.status = ISSUED` (+ `providerId`, `uuid`, `verificationUrl`) y envío por correo. Si el correo falla queda `ISSUED` con `emailError`. Si el timbrado falla: `FAILED` con mensaje en español; la venta sigue `PAID`.
+- `publicSales/{id}.invoiceStatus` como espejo (sin datos fiscales) para que `/cobro` pueda mostrar "Factura enviada".
+- `POST /api/sales/[id]/invoice/retry` ("Reintentar factura") y `POST /api/sales/[id]/invoice/download` `{ format: "pdf" | "xml" }` → `{ url }` (enlace temporal, no se guarda). Ambos con ID token del vendedor.
+- `FACTURAPI_PRODUCT_KEY` opcional en `env.ts` y `.env.example`.
+- Verificación: lint ✅, typecheck ✅, test ✅ (46; 24 nuevos), build ✅.
+
+**No probado aún:** timbrado real (falta `FACTURAPI_KEY` test en Vercel) y el disparo desde el webhook (H4). Botones del panel (Reintentar / PDF / XML) llegan con H5.
+
+**TODO(confirm)**: `payment_form` 03, `product_key` 01010101, IVA 16 % incluido sin retenciones, si test exige CSD y si manda correo real.
+
+---
+
 ## 2026-12-05 · cloud · H4 Webhook de pey (rama `cloud/h4-webhook`)
 
 **Quedó**
