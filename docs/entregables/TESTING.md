@@ -100,6 +100,6 @@ Los tests cubren el cliente de pey, la creación de ventas y la validación de v
 - **No aparece la opción de escanear en tu banco:** CoDi no está activado en tu app; ve a la sección "Antes de empezar".
 - **El cobro venció:** crea uno nuevo; cada QR dura 15 minutos.
 
-Contacto del equipo: Diego Rodriguez Alvarez ‹correo, celular› · Luis Carlos Silvestre Villa Guzman ‹correo, celular›.
+Contacto del equipo: Diego Rodriguez Alvarez y Luis Carlos Silvestre Villa Guzman (correos y celulares en la versión entregada en pey.build).
 
 ---
