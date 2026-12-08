@@ -1,5 +1,7 @@
+import { after } from "next/server";
 import { EnvError, peyWebhookEnv } from "@/env";
 import { adminDb } from "@/lib/firebase/admin";
+import { issueInvoiceForSale } from "@/lib/invoices";
 import { verifyPeyWebhook, WebhookSignatureError } from "@/lib/pey/webhook";
 import { firestorePaymentStore } from "@/lib/sales/firestore-payment-store";
 import { handlePaymentEvent } from "@/lib/sales/payments";
@@ -33,7 +35,10 @@ export async function POST(req: Request) {
   try {
     const { result, saleId } = await handlePaymentEvent(verified.webhookId, verified.event, {
       store: firestorePaymentStore(adminDb()),
-      // TODO(H6): onPaidWithInvoice: (saleId) => issueInvoiceForSale(saleId)
+      // Invoice after the 2xx so pey gets a fast answer; the payment stays PAID if stamping fails.
+      onPaidWithInvoice: async (id) => {
+        after(() => issueInvoiceForSale(id));
+      },
       log: (msg, data) => console.warn(msg, data),
     });
     // No payload, bank or tax data in logs (§8.4).

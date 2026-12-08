@@ -57,6 +57,8 @@ El trabajo se reparte entre dos agentes que comparten **un repo en GitHub** y **
 | Fuerte en | Andamiaje, UI completa, modelo de datos, tests, refactors largos, deploys, leer logs de Vercel, trabajar mientras Diego no está | Integración real con pey (QR, webhook con túnel, pagos de $0.01), Facturapi con llave real, depurar contra servicios reales |
 | Ramas | `cloud/<hito>-<tema>` | `local/<hito>-<tema>` |
 
+Las personas usan `diego/<hito>-<tema>` y `silvestre/<hito>-<tema>`. Flujo de ramas, PRs y `.env.local` del equipo: `docs/setup/equipo-git.md`.
+
 **Cómo prueba el agente `cloud` lo que toca pey:** no puede llamar al API desde su shell. Despliega a un preview de Vercel (donde Diego ya cargó las env vars) y revisa runtime logs con el MCP de Vercel. Para el ciclo de pago le pide a Diego, en `STATUS.md` o en el chat, que pague el QR del preview.
 
 **Diego** captura las llaves en Vercel y en `.env.local`, paga los QR de prueba, aprueba PRs a `main` y decide alcance.

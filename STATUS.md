@@ -4,6 +4,20 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-08 · cloud · Integración para trabajar en equipo (rama `claude/project-thread-vocu8q`)
+
+**Quedó**
+- Una sola rama con todo lo abierto: H4 (#4, webhook + arreglo de login), H6 (#6, Facturapi), H9 (#5, ayuda CoDi + a11y) y H10 (#3, entregables) fusionados sobre `main`. Conflictos solo en `STATUS.md`, `TASKS.md` y `e2e/shots.spec.ts` (se conservaron ambos lados).
+- Webhook conectado a `issueInvoiceForSale` con `after()` (responde 2xx a pey y timbra después).
+- Login: el cleanup de `pending` pasa a `useLayoutEffect` (plan acordado del bug de Activity).
+- `docs/setup/equipo-git.md`: clonar/actualizar en PowerShell, `.env.local`, convención de ramas y PRs.
+- Verificación: lint ✅, typecheck ✅, test ✅ (60), build ✅, e2e ✅ (16, con `PW_CHROMIUM_PATH`).
+- Revisión de secretos en todo el historial: sin llaves reales (solo valores falsos en tests); `.env*` ignorado salvo `.env.example`.
+
+**Falta:** ciclo real de pey (QR → pago $0.01 → webhook → PAID) y timbrado real: no se han corrido.
+
+---
+
 ## 2026-12-05 · cloud · H10 Borradores de entregables (rama `claude/project-thread-qyj829`)
 
 **Quedó**

@@ -3,7 +3,7 @@
 import { FirebaseError } from "firebase/app";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { clientAuth } from "@/lib/firebase/client";
 import { useAuthUser } from "@/lib/firebase/use-auth";
@@ -36,7 +36,7 @@ export function LoginForm({ demo }: { demo: { email: string; password: string } 
   }, [user, router, target]);
 
   // Next keeps this route alive while hidden; don't come back stuck on "Entrando…".
-  useEffect(() => () => setPending(false), []);
+  useLayoutEffect(() => () => setPending(false), []);
 
   async function signIn(e: string, p: string) {
     setPending(true);

@@ -31,14 +31,14 @@ Marca con tu rol antes de empezar: `- [ ] (cloud) …` / `- [ ] (local) …`. De
 ## H4 · Webhook real (7 dic)
 - [x] (cloud) `POST /api/webhooks/pey` (firma, idempotencia, `markPaid`) + tests §9.3
 - [ ] (Diego) Webhook en el portal de pey + `PEY_WEBHOOK_SECRET` en Vercel
-- [ ] (cloud) Conectar `issueInvoiceForSale` de H6 al webhook
+- [x] (cloud) Conectar `issueInvoiceForSale` de H6 al webhook (con `after()`)
 - [ ] (local) Ciclo real: QR → pago → webhook → PAID
 
 ## H6 · CFDI Modo A (8 dic)
 - [x] (cloud) `lib/invoices` (InvoiceProvider + Facturapi) e `issueInvoiceForSale(saleId)` + tests — rama `claude/project-thread-ei59jb`
 - [x] (cloud) `POST /api/sales/[id]/invoice/retry` y `POST /api/sales/[id]/invoice/download`
 - [ ] (Diego) Cuenta Facturapi y `FACTURAPI_KEY` de **test** (`sk_test_…`) como Secret en Vercel (Preview + Production)
-- [ ] (H4) El webhook llama `issueInvoiceForSale(saleId)` después de `markPaid` en ventas `VENDOR`
+- [x] (H4) El webhook llama `issueInvoiceForSale(saleId)` después de `markPaid` en ventas `VENDOR`
 - [ ] (local) Prueba real: venta pagada → CFDI test → correo → PDF/XML
 
 ## H9 · Pulido y accesibilidad (10 dic)
