@@ -33,7 +33,7 @@ Una entrega sin cualquiera de los elementos obligatorios, o con demo o video que
 | 3 | Video ≤ 3 min, público o por enlace, con un cobro CoDi completo hasta la reacción del proyecto | Sí | Guion listo | Requiere H3 + H4 (mínimo) y cuenta CoDi activa; grabar el 11 dic |
 | 4 | Repositorio o archivos fuente | No (opcional) | Repo privado en GitHub | **Decisión pendiente.** Propuesta: público al momento de la entrega (por confirmar). Antes de abrirlo, revisar que no haya secretos en el historial |
 | 5 | Declaración de componentes previos y de terceros (§9) | Sí | Borrador desde `package.json` | Diego habla con Silvestre (6 dic) sobre reutilizar su código de facturación; revisar dependencias al cierre |
-| 6 | Instrucciones de prueba ≤ 1000 palabras | Sí | Borrador | Correos y celulares de Diego y Silvestre (6 dic), link del repo; quitar marcas |
+| 6 | Instrucciones de prueba ≤ 1000 palabras | Sí | Borrador | Link del repo; quitar marcas. Al pegar en pey.build, cambiar la línea de contacto por la de `contacto-equipo.md` (archivo del proyecto, fuera del repo, para no publicar teléfonos) |
 | 7 | Lista final de integrantes, igual a la del portal | Sí | **Confirmada (2 integrantes):** Diego Rodriguez Alvarez (representante) y Luis Carlos Silvestre Villa Guzman | Revisar que el portal tenga exactamente estos dos nombres **antes del 10 dic, 23:59** |
 | — | Todo en español o inglés (§6.7) | Sí | Español | — |
 | — | Materiales opcionales (pitch, sitio, métricas, testimonios) como enlaces públicos | No | — | Opcional |
