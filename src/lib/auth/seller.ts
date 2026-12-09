@@ -1,6 +1,6 @@
 import "server-only";
-import { appEnv } from "@/env";
-import { adminAuth } from "@/lib/firebase/admin";
+import { appEnv, firebaseAdminEnv } from "@/env";
+import { verifyFirebaseIdToken } from "@/lib/auth/firebase-token";
 
 export class AuthError extends Error {
   constructor(
@@ -19,7 +19,7 @@ export async function requireSeller(req: Request): Promise<{ uid: string; email?
 
   let decoded;
   try {
-    decoded = await adminAuth().verifyIdToken(token);
+    decoded = await verifyFirebaseIdToken(token, firebaseAdminEnv().FIREBASE_PROJECT_ID);
   } catch {
     throw new AuthError(401, "Tu sesión expiró. Vuelve a iniciar sesión.");
   }
