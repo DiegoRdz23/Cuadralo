@@ -3,6 +3,7 @@ import type { InvoiceStatus, SaleStatus } from "@/lib/sales/types";
 import { cn } from "@/lib/utils";
 import { Money } from "./money";
 import { InvoiceStatusPill, SaleStatusPill } from "./status-pill";
+import { VerifyPaymentButton } from "./verify-payment-button";
 
 export interface SaleRowData {
   id: string;
@@ -14,6 +15,8 @@ export interface SaleRowData {
   time: string;
   /** Where the row opens (the charge screen, to show its QR again). */
   href?: string;
+  /** Show "Verificar pago" (stored status still PENDING, even if it reads as Vencida). */
+  verifiable?: boolean;
 }
 
 /** One ledger line. `highlight` briefly marks a row that just changed state. */
@@ -51,6 +54,10 @@ export function SaleRow({ sale, highlight = false }: { sale: SaleRowData; highli
         <SaleStatusPill status={sale.status} />
       </div>
       <InvoiceStatusPill status={sale.invoice} className="col-span-2 @xl:col-span-1" />
+      {sale.verifiable ? (
+        // Above the stretched link (z-10 inside the component) so it stays clickable.
+        <VerifyPaymentButton saleId={sale.id} className="col-span-2 @xl:col-span-4" />
+      ) : null}
     </li>
   );
 }

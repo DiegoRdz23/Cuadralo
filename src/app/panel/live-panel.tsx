@@ -175,6 +175,7 @@ export function LivePanel() {
                   invoice: s.invoice,
                   time: timeFmt.format(s.createdAt),
                   href: `/cobro/${s.id}`,
+                  verifiable: s.status === "PENDING",
                 }}
               />
             ))}

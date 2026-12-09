@@ -55,3 +55,45 @@ describe("PeyClient.createCodiQr", () => {
     expect(err).toBeInstanceOf(PeyError);
   });
 });
+
+describe("PeyClient.getCodiQrTransactions", () => {
+  it("GETs /transaction/codi/qr/{id} with bearer auth and keeps only id, status, amount, datePaid", async () => {
+    const f = fakeFetch(200, {
+      items: [
+        {
+          id: "01M3QR8H0RH0XBCKYYD242YXNV",
+          status: "PAID",
+          amount: 0.01,
+          currency: "MXN",
+          datePaid: 1790724818,
+          metadata: { clabe: "000000000000000000" },
+        },
+        { id: "p2", status: "PENDING", amount: 0.01 },
+        { nonsense: true },
+      ],
+      nextToken: null,
+    });
+    const out = await new PeyClient({ apiKey: "k_test", fetch: f }).getCodiQrTransactions("35a13c183a");
+
+    expect(out).toEqual([
+      { id: "01M3QR8H0RH0XBCKYYD242YXNV", status: "PAID", amount: 0.01, datePaid: 1790724818 },
+      { id: "p2", status: "PENDING", amount: 0.01, datePaid: undefined },
+    ]);
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://api.pey.mx/transaction/codi/qr/35a13c183a");
+    expect(init.method).toBe("GET");
+    expect(init.body).toBeUndefined();
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer k_test");
+  });
+
+  it("throws PeyError on 404 and on an unexpected body", async () => {
+    const e404 = await new PeyClient({ apiKey: "k", fetch: fakeFetch(404, { error: { type: "NOT_FOUND", message: "nf" } }) })
+      .getCodiQrTransactions("x")
+      .catch((e) => e);
+    expect(e404).toBeInstanceOf(PeyError);
+    expect(e404.status).toBe(404);
+
+    const bad = await new PeyClient({ apiKey: "k", fetch: fakeFetch(200, { nope: 1 }) }).getCodiQrTransactions("x").catch((e) => e);
+    expect(bad.status).toBe(502);
+  });
+});

@@ -1,14 +1,8 @@
 import { Webhook } from "standardwebhooks";
 import { describe, expect, it } from "vitest";
 import { verifyPeyWebhook, WebhookSignatureError, type PeyPaymentEvent } from "@/lib/pey/webhook";
-import {
-  decidePayment,
-  handlePaymentEvent,
-  type Payment,
-  type PaymentResult,
-  type PaymentStore,
-  type SaleSnapshot,
-} from "@/lib/sales/payments";
+import { decidePayment, handlePaymentEvent, type Payment, type PaymentStore, type SaleSnapshot } from "@/lib/sales/payments";
+import { memoryStore, type MemSale } from "./support/memory-payment-store";
 
 // Test-only secret and in-memory store (CLAUDE.md: fakes live only in tests).
 const SECRET = "whsec_" + Buffer.from("cuadralo-test-secret-0123456789").toString("base64");
@@ -39,51 +33,6 @@ const paidEvent = (over: Partial<PeyPaymentEvent> = {}): PeyPaymentEvent => ({
   },
   ...over,
 });
-
-interface MemSale extends SaleSnapshot {
-  numRef: string;
-  codiQrId: string;
-  paidAmount?: number;
-  extraPayments?: number;
-  payment?: Payment;
-}
-
-function memoryStore(sales: Record<string, MemSale>) {
-  const events = new Map<string, { type: string; result?: PaymentResult; saleId?: string | null }>();
-  const store: PaymentStore = {
-    async claimEvent(id, type) {
-      if (events.has(id)) return false;
-      events.set(id, { type });
-      return true;
-    },
-    async releaseEvent(id) {
-      events.delete(id);
-    },
-    async finishEvent(id, result, saleId) {
-      events.set(id, { ...events.get(id)!, result, saleId });
-    },
-    async findSaleId({ saleId, numRef, codiQrId }) {
-      if (saleId && sales[saleId]) return saleId;
-      const hit = Object.entries(sales).find(([, s]) => (codiQrId && s.codiQrId === codiQrId) || s.numRef === numRef);
-      return hit ? hit[0] : null;
-    },
-    async applyPayment(saleId, payment) {
-      const sale = sales[saleId];
-      if (!sale) return null;
-      const snapshot = { status: sale.status, amount: sale.amount, mode: sale.mode, hasCustomer: sale.hasCustomer };
-      const decision = decidePayment(snapshot, payment);
-      if (decision.kind === "PAID" || decision.kind === "AMOUNT_MISMATCH") {
-        sale.status = decision.kind;
-        sale.paidAmount = payment.amount;
-        sale.payment = payment;
-      } else {
-        sale.extraPayments = (sale.extraPayments ?? 0) + 1;
-      }
-      return { decision, sale: snapshot };
-    },
-  };
-  return { store, events };
-}
 
 const vendorSale = (over: Partial<MemSale> = {}): MemSale => ({
   status: "PENDING",
@@ -245,5 +194,41 @@ describe("handlePaymentEvent", () => {
 
     const retry = await handlePaymentEvent("msg_1", paidEvent(), { store });
     expect(retry.result).toBe("PAID");
+  });
+});
+
+describe("decidePayment: same transfer reported twice", () => {
+  const paidSale = (over: Partial<SaleSnapshot> = {}): SaleSnapshot => ({
+    status: "PAID",
+    amount: 150,
+    mode: "VENDOR",
+    hasCustomer: true,
+    peyTransactionId: "T1",
+    paidAtMs: 1790724818_000,
+    paidAmount: 150,
+    paidVia: "WEBHOOK",
+    ...over,
+  });
+  const payment = (over: Partial<Payment> = {}): Payment => ({
+    transactionId: "T1",
+    amount: 150,
+    paidAt: new Date(1790724818_000),
+    codiQrId: "35a13c183a",
+    numRef: null,
+    ...over,
+  });
+
+  it("is ALREADY_APPLIED when the transaction id matches", () => {
+    expect(decidePayment(paidSale(), payment({ source: "VERIFY" }))).toEqual({ kind: "ALREADY_APPLIED" });
+  });
+
+  it("matches by paid second + amount only when one side came from Verificar pago", () => {
+    expect(decidePayment(paidSale({ paidVia: "VERIFY", peyTransactionId: "X" }), payment())).toEqual({ kind: "ALREADY_APPLIED" });
+    expect(decidePayment(paidSale(), payment({ transactionId: "T2" }))).toEqual({ kind: "DUPLICATE_PAYMENT" });
+  });
+
+  it("is DUPLICATE_PAYMENT for a later transfer even from Verificar pago", () => {
+    const later = payment({ transactionId: "T2", paidAt: new Date(1790724900_000), source: "VERIFY" });
+    expect(decidePayment(paidSale(), later)).toEqual({ kind: "DUPLICATE_PAYMENT" });
   });
 });
