@@ -34,7 +34,7 @@ describe("createSale", () => {
     expect(out).toEqual({ saleId: "sale_1" });
     expect(calls[0]).toEqual({
       amount: 3450,
-      concept: "Lente 50 mm",
+      concept: "LENTE 50 MM",
       expiration: SALE_EXPIRATION_SECONDS,
       numRef: "42",
       metadata: { saleId: "sale_1" },
@@ -46,7 +46,7 @@ describe("createSale", () => {
     expect(pub).toEqual({
       status: "PENDING",
       amount: 3450,
-      concept: "Lente 50 mm",
+      concept: "LENTE 50 MM",
       qrString: "QR",
       mode: "VENDOR",
       createdAt: sale.createdAt,
@@ -66,6 +66,9 @@ describe("createSale", () => {
     await createSale(input, "uid", { store, pey, now });
     expect(saved[0].sale.invoice.status).toBe("PENDING");
     expect(saved[0].sale.customer?.taxId).toBe("LOAA800101AB1");
+    expect(saved[0].sale.customer?.legalName).toBe("ANA LÓPEZ");
+    expect(saved[0].sale.customer?.email).toBe("ana@x.mx");
+    expect(saved[0].sale.concept).toBe("TRIPIÉ");
     expect(saved[0].pub).not.toHaveProperty("customer");
   });
 

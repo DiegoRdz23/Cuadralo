@@ -3,7 +3,8 @@ import { z } from "zod";
 const RFC = /^[A-ZÑ&]{3,4}\d{6}[A-Z\d]{3}$/;
 
 export const customerSchema = z.object({
-  legalName: z.string().trim().min(1, "Escribe la razón social o nombre").max(300),
+  // Uppercase like the SAT's records (Facturapi validates the name against the RFC).
+  legalName: z.string().trim().toUpperCase().min(1, "Escribe la razón social o nombre").max(300),
   taxId: z
     .string()
     .trim()
@@ -23,6 +24,7 @@ export const createSaleSchema = z.object({
   concept: z
     .string()
     .trim()
+    .toUpperCase()
     .min(1, "Escribe qué estás cobrando")
     .max(40, "El concepto puede tener hasta 40 caracteres (lo ve tu cliente en su banco)"),
   amount: z
