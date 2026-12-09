@@ -4,6 +4,12 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-09 · cloud · Reparto v2 (rama `claude/project-thread-7snb6u`)
+
+**Quedó:** `TASKS.md` → "Reparto v2": lo hecho al mar 8 (cobro real, webhook, panel, Verificar pago, facturas de prueba), carriles nuevos por archivo y plan del mar 8 al sáb 12. Diego: factura en el panel, pulido de `/cobro`, H8, entregables y video. Silvestre: validación de RFC, Modo B completo, e2e y pasada final de a11y. PR 17 (CI) fusionado. Solo documentación.
+
+---
+
 ## 2026-12-08 19:50 CDMX · silvestre (con Claude) · CI en GitHub Actions (rama `silvestre/ci-checks`)
 
 **Quedó**
