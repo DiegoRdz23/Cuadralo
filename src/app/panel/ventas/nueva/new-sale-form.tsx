@@ -61,7 +61,14 @@ export function NewSaleForm() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setFormError(null);
-    const payload = { concept, amount: parseAmount(amount), mode: "VENDOR" as const, ...(withInvoice ? { customer } : {}) };
+    // Everything in capitals except the email (the schema does the same on the server).
+    const upperCustomer = { ...customer, legalName: customer.legalName.toUpperCase(), taxId: customer.taxId.toUpperCase() };
+    const payload = {
+      concept: concept.toUpperCase(),
+      amount: parseAmount(amount),
+      mode: "VENDOR" as const,
+      ...(withInvoice ? { customer: upperCustomer } : {}),
+    };
     const parsed = createSaleSchema.safeParse(payload);
     if (!parsed.success) {
       setErrors(fieldErrors(parsed.error));
@@ -95,7 +102,7 @@ export function NewSaleForm() {
       <fieldset className="grid gap-4 sm:grid-cols-[1fr_12rem]">
         <legend className="mb-3 text-lg font-semibold">Venta</legend>
         <Field label="Concepto" name="concept" error={errors.concept} hint={`${concept.length}/40. Tu cliente lo ve en su banco.`}>
-          <input {...a11y("concept")} className={inputCls} maxLength={40} value={concept} onChange={(e) => setConcept(e.target.value)} />
+          <input {...a11y("concept")} className={cn(inputCls, "uppercase")} autoCapitalize="characters" maxLength={40} value={concept} onChange={(e) => setConcept(e.target.value)} />
         </Field>
         <Field label="Monto (MXN)" name="amount" error={errors.amount}>
           <input
@@ -121,7 +128,7 @@ export function NewSaleForm() {
               <input {...a11y("customer.taxId")} className={cn(inputCls, "uppercase")} autoCapitalize="characters" value={customer.taxId} onChange={set("taxId")} />
             </Field>
             <Field label="Razón social o nombre" name="customer.legalName" error={errors["customer.legalName"]}>
-              <input {...a11y("customer.legalName")} className={inputCls} value={customer.legalName} onChange={set("legalName")} />
+              <input {...a11y("customer.legalName")} className={cn(inputCls, "uppercase")} autoCapitalize="characters" value={customer.legalName} onChange={set("legalName")} />
             </Field>
             <Field label="Régimen fiscal" name="customer.taxSystem" error={errors["customer.taxSystem"]}>
               <select {...a11y("customer.taxSystem")} className={inputCls} value={customer.taxSystem} onChange={set("taxSystem")}>

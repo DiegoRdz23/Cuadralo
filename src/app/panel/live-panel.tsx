@@ -175,7 +175,8 @@ export function LivePanel() {
                   invoice: s.invoice,
                   time: timeFmt.format(s.createdAt),
                   href: `/cobro/${s.id}`,
-                  verifiable: s.status === "PENDING",
+                  // Only while the QR can still be paid: an expired QR needs a new charge.
+                  verifiable: now !== null && effectiveSaleStatus(s.status, s.expiresAt, now) === "PENDING",
                 }}
               />
             ))}

@@ -17,7 +17,9 @@ export type VerifyResult =
   | "ALREADY_APPLIED"
   | "DUPLICATE_PAYMENT"
   /** Sale has no CoDi QR id to look up. */
-  | "NO_QR";
+  | "NO_QR"
+  /** QR expired: nothing to check, pey was not called. */
+  | "EXPIRED";
 
 export type VerifyOutcome =
   | { kind: "NOT_FOUND" }
@@ -84,13 +86,17 @@ export async function verifySalePayment(
   if (sale.status !== "PENDING") {
     return { kind: "DONE", result: "ALREADY_SETTLED", status: sale.status, checkedPey: false };
   }
+  if (effectiveSaleStatus("PENDING", sale.expiresAt, t0) === "EXPIRED") {
+    // An expired QR can't be paid anymore: the seller makes a new charge. Don't spend a pey call.
+    return { kind: "DONE", result: "EXPIRED", status: "EXPIRED", checkedPey: false };
+  }
   if (!sale.codiQrId) {
-    return { kind: "DONE", result: "NO_QR", status: effectiveSaleStatus("PENDING", sale.expiresAt, t0), checkedPey: false };
+    return { kind: "DONE", result: "NO_QR", status: "PENDING", checkedPey: false };
   }
 
   const paid = firstPaid(await listQrTransactions(sale.codiQrId));
   if (!paid) {
-    return { kind: "DONE", result: "NOT_PAID_YET", status: effectiveSaleStatus("PENDING", sale.expiresAt, now()), checkedPey: true };
+    return { kind: "DONE", result: "NOT_PAID_YET", status: "PENDING", checkedPey: true };
   }
 
   const applied = await applyPayment(saleId, toVerifiedPayment(paid, sale.codiQrId, now()));

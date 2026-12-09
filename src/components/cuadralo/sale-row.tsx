@@ -15,7 +15,7 @@ export interface SaleRowData {
   time: string;
   /** Where the row opens (the charge screen, to show its QR again). */
   href?: string;
-  /** Show "Verificar pago" (stored status still PENDING, even if it reads as Vencida). */
+  /** Show "Verificar pago" (only while pending and not expired). */
   verifiable?: boolean;
 }
 
