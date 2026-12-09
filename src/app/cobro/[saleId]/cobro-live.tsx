@@ -64,6 +64,11 @@ export function CobroLive({ saleId }: { saleId: string }) {
 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center gap-6 px-6 py-8 text-center">
+      {seller && !paid ? (
+        <Link href="/panel" className="self-start text-sm font-medium underline underline-offset-4">
+          ← Volver al panel
+        </Link>
+      ) : null}
       <Logo />
       <div className="flex flex-col items-center gap-2">
         <p className="text-lg text-muted-foreground">{sale.concept}</p>

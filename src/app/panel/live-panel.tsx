@@ -174,6 +174,7 @@ export function LivePanel() {
                   status: now === null ? s.status : effectiveSaleStatus(s.status, s.expiresAt, now),
                   invoice: s.invoice,
                   time: timeFmt.format(s.createdAt),
+                  href: `/cobro/${s.id}`,
                 }}
               />
             ))}
