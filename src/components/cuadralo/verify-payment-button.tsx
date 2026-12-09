@@ -13,7 +13,8 @@ type Result =
   | "AMOUNT_MISMATCH"
   | "ALREADY_APPLIED"
   | "DUPLICATE_PAYMENT"
-  | "NO_QR";
+  | "NO_QR"
+  | "EXPIRED";
 
 const RESULT_MESSAGE: Record<Result, string> = {
   PAID: "Pago encontrado. La venta ya está pagada.",
@@ -23,6 +24,7 @@ const RESULT_MESSAGE: Record<Result, string> = {
   AMOUNT_MISMATCH: "Llegó un pago con monto distinto. Revísalo con tu cliente.",
   NOT_PAID_YET: "Aún no llega el pago a pey.",
   NO_QR: "Esta venta no tiene un cobro CoDi para revisar.",
+  EXPIRED: "Este cobro ya venció. Genera uno nuevo.",
 };
 
 /** Client-side pause after each check; the server also enforces 15 s per sale. */

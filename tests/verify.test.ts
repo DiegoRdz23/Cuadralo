@@ -73,19 +73,21 @@ describe("verifySalePayment", () => {
     expect(listQrTransactions).not.toHaveBeenCalled();
   });
 
-  it("keeps the sale pending when pey has no paid transaction (and reports Vencida after expiry)", async () => {
+  it("keeps the sale pending when pey has no paid transaction", async () => {
     const sales = { s1: sale() };
-    const { deps } = setup(sales, [tx({ status: "PENDING", datePaid: undefined })], new Date(NOW.getTime() - 1));
+    const { deps } = setup(sales, [tx({ status: "PENDING", datePaid: undefined })]);
     const out = await verifySalePayment("s1", deps);
-    expect(out).toEqual({ kind: "DONE", result: "NOT_PAID_YET", status: "EXPIRED", checkedPey: true });
+    expect(out).toEqual({ kind: "DONE", result: "NOT_PAID_YET", status: "PENDING", checkedPey: true });
     expect(sales.s1.status).toBe("PENDING");
   });
 
-  it("finds a payment made before expiry even if the sale reads as Vencida", async () => {
+  it("does not call pey once the QR expired (a new charge is needed)", async () => {
     const sales = { s1: sale() };
-    const { deps } = setup(sales, [tx()], new Date(NOW.getTime() - 60_000));
+    const { deps, listQrTransactions } = setup(sales, [tx()], new Date(NOW.getTime() - 1));
     const out = await verifySalePayment("s1", deps);
-    expect(out.kind === "DONE" && out.result).toBe("PAID");
+    expect(out).toEqual({ kind: "DONE", result: "EXPIRED", status: "EXPIRED", checkedPey: false });
+    expect(listQrTransactions).not.toHaveBeenCalled();
+    expect(sales.s1.status).toBe("PENDING");
   });
 
   it("enforces the cooldown between checks of the same sale", async () => {

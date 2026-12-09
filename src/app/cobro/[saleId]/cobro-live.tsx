@@ -99,14 +99,10 @@ export function CobroLive({ saleId }: { saleId: string }) {
             ) : null}
           </div>
         ) : status === "EXPIRED" ? (
-          <>
-            <div className="rounded-xl border bg-sheet px-8 py-10">
-              <p className="text-xl font-semibold">Este cobro venció</p>
-              <p className="mt-1 text-muted-foreground">Pide a quien te cobra que genere uno nuevo.</p>
-            </div>
-            {/* A payment made before the deadline may still be on its way: let the seller check once. */}
-            {seller ? <VerifyPaymentButton saleId={saleId} className="justify-center" /> : null}
-          </>
+          <div className="rounded-xl border bg-sheet px-8 py-10">
+            <p className="text-xl font-semibold">Este cobro venció</p>
+            <p className="mt-1 text-muted-foreground">Pide a quien te cobra que genere uno nuevo.</p>
+          </div>
         ) : status === "AMOUNT_MISMATCH" ? (
           <div className="rounded-xl border border-alert bg-sheet px-8 py-10">
             <p className="text-xl font-semibold">El monto pagado no coincide</p>
