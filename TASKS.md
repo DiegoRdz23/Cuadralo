@@ -4,106 +4,85 @@ Marca con tu nombre antes de empezar: `- [ ] (diego) …` / `- [ ] (silvestre) �
 
 ---
 
-## Reparto 8–12 dic (Diego + Silvestre)
+## Reparto v2 · mar 8 (noche) → vie 11 (Diego + Silvestre)
 
-**Fechas duras (CDMX):** postulación **jue 10 dic, 23:59** · entrega **sáb 12 dic, 23:59**, sin tardías. Meta interna: congelar código **vie 11, 18:00**; enviar **sáb 12, 20:00**.
+**Fechas duras (CDMX):** postulación **jue 10, 23:59** · entrega **sáb 12, 23:59**, sin tardías. Congelar código **vie 11, 18:00**; enviar **sáb 12, 20:00**.
 
-**Regla de oro:** si el ciclo real (QR → pago → webhook → PAID) no ha salido para el **mié 9 en la noche**, los dos se pasan a destrabarlo y se pausa lo demás (`CLAUDE.md` §13).
+### Ya quedó (al mar 8, 8 PM)
+- [x] Cobro CoDi real con pey, webhook → "Pagada" en vivo, vencimiento, reabrir QR desde el panel (PRs 10–14, 16).
+- [x] H5: panel en vivo con KPIs, lista y alertas (PR 13) · "Verificar pago" con una consulta manual (PR 15).
+- [x] Facturas de prueba con Facturapi saliendo al pagar (dicho por Diego; anotar fecha y hora en `STATUS.md`).
+- [x] Env vars en Vercel, webhook en pey, `.env.local` a Silvestre, ramas viejas borradas, contactos del jurado (fuera del repo).
+- [x] CI de GitHub Actions: **PR 17 en verde, listo para fusionar** (Diego le da el OK).
 
-### Carriles: quién es dueño de qué archivos
+### Carriles (dueño de cada archivo hasta el congelamiento)
 
-Cada quien toca solo sus archivos. Si necesitas cambiar uno del otro, avísale y que lo haga él (o pídele permiso y hazlo en un PR chico aparte).
+Ambos hacen de todo, pero **cada archivo tiene un solo dueño**. Si necesitas uno del otro, pídeselo o espera a que fusione su PR.
 
-| | **Diego** — cobro, panel y demo | **Silvestre** — factura, Modo B y calidad |
+| | **Diego** — vendedor, cobro y entrega | **Silvestre** — Modo B, formularios y calidad |
 |---|---|---|
-| Hitos | H3/H4 prueba real, **H5** panel, H8, H10 (video y entregables) | **H6** prueba real y UI de factura, **H7** Modo B, CI, e2e, a11y final |
-| Archivos | `src/lib/pey/**`, `src/lib/sales/**` (menos la línea H7 de `payments.ts`), `src/app/api/sales/route.ts`, `src/app/api/sales/[id]/verify/**`, `src/app/api/webhooks/**`, `src/app/panel/page.tsx`, `src/app/panel/ventas/**`, `src/app/cobro/**`, `src/components/cuadralo/{sale-row,kpi-card,qr-panel}.tsx`, `docs/entregables/**` | `src/lib/invoices/**`, `src/lib/invoice-requests/**` (nuevo), `src/app/api/sales/[id]/invoice/**`, `src/app/api/invoice-requests/**` (nuevo), `src/app/panel/mesa/**`, `src/app/factura/**` (nuevo), `src/components/cuadralo/invoice-*.tsx` (nuevos), `.github/workflows/**` (nuevo), `e2e/**`, `docs/design/**` |
-| Ramas | `diego/h5-panel-live`, `diego/h5-verify`, `diego/h8-prod-key`, `diego/h10-entregables` | `silvestre/ci-checks`, `silvestre/h6-invoice-ui`, `silvestre/h7-mesa`, `silvestre/h7-factura`, `silvestre/h9-a11y` |
-| Tests | Vitest de `verify`, `markPaid`, cliente pey | Vitest de `invoice-requests`, e2e Playwright, CI |
+| Archivos | `src/app/cobro/**`, `src/app/panel/{page,live-panel,layout,panel-nav}.tsx`, `src/components/cuadralo/{sale-row,kpi-card,qr-panel,verify-payment-button,status-pill}.tsx`, `src/components/cuadralo/invoice-actions.tsx` (nuevo), `src/lib/pey/**`, `src/lib/sales/**` (menos la línea `TODO(H7)` de `payments.ts`), `src/lib/invoices/{facturapi,service}.ts`, `src/app/api/{sales,webhooks}/**`, `docs/entregables/**`, `THIRD_PARTY.md`, `TESTING.md`, `README.md` | `src/app/panel/mesa/**`, `src/app/panel/ventas/nueva/**`, `src/app/factura/**` (nuevo), `src/app/api/invoice-requests/**` (nuevo), `src/lib/invoice-requests/**` (nuevo), `src/lib/invoices/validation.ts` (nuevo), `src/components/cuadralo/invoice-request-link.tsx` (nuevo), `src/app/login/**`, `.github/**`, `e2e/**`, `playwright.config.ts`, `docs/design/**` |
+| Ramas | `diego/h6-invoice-actions`, `diego/h9-cobro`, `diego/h8-prod-key`, `diego/h10-entregables` | `silvestre/h6-rfc`, `silvestre/h7-mesa`, `silvestre/h7-factura`, `silvestre/e2e-smoke`, `silvestre/h9-a11y` |
 
-**Archivos compartidos** (cambios chicos y avisando): `package.json` / `package-lock.json` (una dependencia nueva = PR propio), `src/lib/sales/types.ts` (Silvestre agrega solo tipos de H7), `firestore.rules`, `TASKS.md`, `STATUS.md` (cada quien su entrada; en conflicto se conservan ambos lados).
+**Compartidos** (PR chico y avisando): `package.json`/`package-lock.json`, `src/lib/sales/types.ts` (Silvestre solo agrega tipos de H7), `firestore.rules` (Silvestre agrega `invoiceRequests`: sin acceso de cliente), `TASKS.md`, `STATUS.md` (en conflicto, conservar ambos lados).
 
-**Puntos de contacto (contratos):**
-- Silvestre hace `src/components/cuadralo/invoice-actions.tsx` (`<InvoiceActions saleId invoice />`: Reintentar factura, PDF, XML, con el ID token). Diego lo monta en `SaleRow`.
-- Silvestre hace `src/components/cuadralo/invoice-request-link.tsx` ("Pide tu factura" con `invoiceLinkToken`). Diego lo monta en `/cobro/[saleId]` cuando `mode === 'RESTAURANT'` y la venta está pagada.
-- Diego deja `POST /api/sales/[id]/verify` → `{ status }`; el botón "Verificar pago" vive en el panel (Diego).
-- Silvestre reemplaza el `// TODO(H7)` de `src/lib/sales/payments.ts` con una llamada a un hook `onPaidRestaurant(saleId)` que inyecta desde su módulo (igual que `onPaidWithInvoice`). Es la única línea de `src/lib/sales/` que toca.
+**Contratos entre carriles**
+- Silvestre reemplaza el `// TODO(H7)` de `src/lib/sales/payments.ts` por un hook inyectado `onPaidRestaurant(saleId)` (igual que `onPaidWithInvoice`). Es la única línea de `src/lib/sales/` que toca.
+- Silvestre entrega `<InvoiceRequestLink token />`; **Diego** lo monta en `/cobro/[saleId]` cuando `mode === 'RESTAURANT'` y la venta está pagada.
+- El viernes desde las **12:00**, Silvestre toma también los archivos de UI de Diego para la pasada final de a11y (Diego ya está en video y entregables).
 
 ---
 
-### Diego · pendientes fuera del código (lo que quedó abierto)
-
-- [ ] (diego) **Hoy 8 dic:** pasarle a Silvestre los valores de `.env.local` por un canal privado (WhatsApp/Signal directo), nunca por el repo ni el chat del proyecto.
-- [ ] (diego) Crear/conectar la tienda en pey y sacar la API key de producción (`cuadralo-hackaton`, Banamex). Confirmar que tiene **CoDi habilitado**: si `POST /codi/qr` responde `API key does not have CoDi enabled`, aún no.
-- [ ] (diego) Cargar en Vercel (Preview + Production, tipo Secret): `PEY_API_KEY`, `PEY_WEBHOOK_SECRET` (de la key **de pruebas** mientras la de Banamex se activa), `FACTURAPI_KEY` (`sk_test_…`), `DEMO_MODE=true`, `NEXT_PUBLIC_DEMO_EMAIL`, `NEXT_PUBLIC_DEMO_PASSWORD`. Redeploy y revisar `/api/health`.
-- [ ] (diego) Crear el webhook en el portal de pey → `https://cuadralo-seven.vercel.app/api/webhooks/pey` (uno por key; al cambiar de key, cambiar URL y secreto).
-- [ ] (diego) Publicar `firestore.rules` en Firebase (consola → Firestore → Reglas).
-- [ ] (diego) Correr el **ciclo real**: venta de $0.01 → QR → pagar desde la app → webhook → "Pagada" en `/cobro` y en Firestore. Anotarlo en `STATUS.md` con hora.
-- [ ] (diego + silvestre) **Timbrado real** (modo test): venta con datos fiscales pagada → CFDI → correo → PDF/XML.
-- [ ] (diego) Correos y celulares de Diego y Silvestre para el contacto del jurado → `docs/entregables/TESTING.md`.
-- [ ] (diego + silvestre) Decidir si se reutiliza el código de facturas en C# de Silvestre. Si sí → declararlo en `THIRD_PARTY.md`; si no → "Ninguno".
-- [ ] (diego) Decidir visibilidad del repo (propuesta: público el 12, después de revisar que no haya secretos).
-- [ ] (diego) **Postulación en pey.build antes del jue 10, 23:59** (meta: mié 9): nombre, descripción breve, categoría e integrantes exactos (Diego Rodriguez Alvarez, Luis Carlos Silvestre Villa Guzman).
-- [ ] (diego) Borrar las ramas remotas ya fusionadas (`claude/project-thread-*`, `cloud/*`) en GitHub.
-
----
-
-### Martes 8 (noche) · arrancar
+### Mar 8 (noche) · hoy
 
 **Diego**
-- [ ] (diego) Pendientes de "Hoy 8 dic" de arriba: `.env.local` a Silvestre, tienda y key de pey, env vars en Vercel, webhook, reglas.
-- [ ] (diego) Si la key ya cobra: primera venta real de $0.01.
+- [ ] (diego) **Fusionar PR 17 (CI)**. Desde ahí todo PR debe salir verde antes del squash.
+- [ ] (diego) **Postulación en pey.build** (cierra jue 10, 23:59; hacerla hoy o mañana temprano): nombre, descripción breve, categoría e integrantes exactos (Diego Rodriguez Alvarez, Luis Carlos Silvestre Villa Guzman).
+- [ ] (diego) Anotar en `STATUS.md` el ciclo real (hora, monto, venta → Pagada) y la primera factura de prueba.
 
 **Silvestre**
-- [ ] (silvestre) Clonar con `docs/setup/equipo-git.md`, `npm ci`, `.env.local`, `npm run dev`, `/api/health` en `true`.
-- [ ] (silvestre) Correr los 4 checks en su compu: `npm run lint; npm run typecheck; npm test; npm run build`.
-- [ ] (silvestre) **CI** (`silvestre/ci-checks`): `.github/workflows/ci.yml` en cada PR y push a `main` con Node 22 → `npm ci`, `lint`, `typecheck`, `test`, `build`, y `e2e` (Playwright con `npx playwright install --with-deps chromium`). Sin secretos (el build no los necesita). Primer PR para estrenar el flujo de squash.
+- [ ] (silvestre) `silvestre/h6-rfc`: `src/lib/invoices/validation.ts` (RFC de persona física 13 / moral 12 con regex del SAT, régimen ↔ uso CFDI, CP de 5 dígitos) + tests, conectado en `new-sale-form.tsx` con errores en español junto a cada campo.
 
-### Miércoles 9 · ciclo real + panel + factura
+### Mié 9 · factura en el panel + Modo B
 
-**Diego** (H3/H4 real + H5)
-- [ ] (diego) Ciclo real completo con la key de pruebas; arreglar lo que salga (`src/lib/pey`, webhook). Revisar logs en Vercel.
-- [x] (cloud) **H5 panel en vivo** (`diego/h5-panel-live`): `/panel` escucha `sales` del día con `onSnapshot`; KPIs Cobrado / Pendiente / Vencido (vencida por `expiresAt` al leer); lista con `SaleRow` (estado de pago + factura); resaltado breve de la fila que cambia (respeta `prefers-reduced-motion`); `aria-live` solo de la fila que cambia; alertas de `AMOUNT_MISMATCH` y `extraPayments`.
-- [x] (cloud) **H5 verificar pago** (`claude/project-thread-03ic92`): `POST /api/sales/[id]/verify` (una consulta a `GET /transaction/codi/qr/{id}`, sin polling) + tests + botón "Verificar pago" en pendientes.
-- [ ] (diego) Postulación en pey.build.
+**Diego**
+- [ ] (diego) `diego/h6-invoice-actions`: `<InvoiceActions saleId invoice />` en `SaleRow`: **Reintentar factura** (si `FAILED`), **PDF** y **XML** (si `ISSUED`), con ID token, carga y error en español; mostrar `emailError` si el correo falló.
+- [ ] (diego) Resolver los `TODO(confirm)` de `src/lib/invoices/facturapi.ts` con lo que viste en las facturas de prueba (`payment_form` 03, `product_key`, si en test manda correo real) y anotarlo en `docs/plans/H6.md`.
+- [ ] (diego) Probar a mano "Verificar pago" contra pey real (venta pagada con el webhook apagado un momento) y confirmar el `TODO(confirm)` de `src/lib/sales/verify.ts`.
+- [ ] (diego) Decidir con Silvestre si se reutiliza su código en C#. Si no, `THIRD_PARTY.md` → "Ninguno".
 
-**Silvestre** (H6 real + UI de factura)
-- [ ] (silvestre) Timbrado real en local con `sk_test_…`: venta con datos fiscales → pagar (o simular solo en test) → `invoice.status = ISSUED`. Resolver los `TODO(confirm)` de `src/lib/invoices/facturapi.ts` (`payment_form` 03, `product_key`, CSD en test, correo en test) con la doc de Facturapi y su experiencia; anotar la respuesta en `docs/plans/H6.md`.
-- [ ] (silvestre) **UI de factura** (`silvestre/h6-invoice-ui`): `<InvoiceActions>` con Reintentar factura / Descargar PDF / Descargar XML (llaman a `/api/sales/[id]/invoice/retry|download`), estados de carga y error en español. Avisar a Diego para montarlo en `SaleRow`.
-- [ ] (silvestre) Validación de RFC (regex SAT persona física/moral) y régimen ↔ uso CFDI en el formulario de nueva venta: **lógica en `src/lib/invoices/validation.ts` + tests**; Diego la conecta en `new-sale-form.tsx`.
-
-### Jueves 10 · Modo B + key de Diego · ⚠️ cierre de postulación 23:59
-
-**Diego** (H8)
-- [ ] (diego) Confirmar que la postulación quedó enviada (si no se hizo el 9, hacerla antes de las 20:00).
-- [ ] (diego) Si la cuenta Banamex ya está `ACTIVE`: cambiar a la key `cuadralo-hackaton` + su webhook y secreto en Vercel (`diego/h8-prod-key` si hay cambios de código) y cobrar $0.01 real. Si no está activa: dejar la key de pruebas y decirlo en `STATUS.md`.
-- [ ] (diego) `/cobro/[saleId]`: enlace visible "¿Cómo pago con CoDi?" a `/ayuda/codi` cerca del QR; inputs con `border-input` y `ring-ring` sólido (notas de H9); montar `<InvoiceRequestLink>`.
-- [ ] (diego) Ensayar el guion del video sobre la demo real y ajustar `docs/entregables/guion-video.md`.
-
-**Silvestre** (H7 Modo B)
+**Silvestre**
 - [ ] (silvestre) `silvestre/h7-mesa`: `/panel/mesa` con concepto + monto → `POST /api/sales` con `mode: 'RESTAURANT'` → `/cobro/[id]`.
-- [ ] (silvestre) `silvestre/h7-factura`: hook `onPaidRestaurant` crea `invoiceRequests/{token}` (un solo uso, expira) y escribe `invoiceLinkToken` en `publicSales`; `POST /api/invoice-requests/[token]` (zod, timbra con `issueInvoiceForSale`, marca `usedAt`); `/factura/[token]` (formulario fiscal → timbra → descarga PDF/XML); `<InvoiceRequestLink>`; reglas y tests (token usado, vencido, inexistente, doble envío).
-- [ ] (silvestre) Si H7 no cabe para el jueves 23:59: se recorta y se borra del texto de entregables (lo decide Diego).
+- [ ] (silvestre) `silvestre/h7-factura`: `onPaidRestaurant` crea `invoiceRequests/{token}` (un solo uso, expira en 24 h) y escribe `invoiceLinkToken` en `publicSales`; `POST /api/invoice-requests/[token]` (zod con la validación de RFC, guarda `customer`, llama `issueInvoiceForSale`, marca `usedAt`); `/factura/[token]` (formulario fiscal → "Factura enviada" → PDF/XML); `<InvoiceRequestLink>`; regla en `firestore.rules`; tests (token usado, vencido, inexistente, doble envío).
 
-### Viernes 11 · calidad, video y entregables · 🧊 congelar código 18:00
+### Jue 10 · pulido de cobro, key de Diego · ⚠️ postulación 23:59
 
-**Diego** (H10)
-- [ ] (diego) Quitar marcas `[PENDIENTE]` y `‹…›` de `descripcion.md` y `TESTING.md` según lo que sí funcione; `node docs/entregables/count-words.mjs` (≤ 500 / ≤ 1000).
-- [ ] (diego) Grabar el video (≤ 3 min, meta 2:45): problema en los primeros segundos → cobro CoDi real → reacción (Pagada en vivo + factura). Silvestre paga el QR en cámara o maneja la segunda pantalla.
-- [ ] (diego) Copiar `TESTING.md` y `THIRD_PARTY.md` a la raíz del repo; revisar `THIRD_PARTY.md` contra `package.json` final.
+**Diego**
+- [ ] (diego) Confirmar que la postulación quedó **enviada** antes de las 20:00.
+- [ ] (diego) `diego/h9-cobro`: en `/cobro/[saleId]`, enlace "¿Cómo pago con CoDi?" a `/ayuda/codi` junto al QR; "Factura enviada" visible al pagar (Modo A); montar `<InvoiceRequestLink>` (Modo B); en el panel, `ring-ring` sólido en vez de `ring-ring/50`.
+- [ ] (diego) H8: si Banamex ya está `ACTIVE`, cambiar a la key `cuadralo-hackaton` + su webhook y secreto en Vercel y cobrar $0.01 real. Si no, quedarse con la de pruebas y decirlo en `STATUS.md`.
+- [ ] (diego) Ensayar el guion sobre la demo real y ajustar `docs/entregables/guion-video.md`.
 
-**Silvestre** (H9 final, toma también los archivos de Diego este día)
-- [ ] (silvestre) `npm run shots` de `/`, `/login`, `/panel`, `/panel/ventas/nueva`, `/panel/mesa`, `/cobro/[id]`, `/factura/[token]` (desktop y móvil).
-- [ ] (silvestre) Crítica de diseño + a11y WCAG 2.1 AA (`docs/design/a11y-review-h9.md`): contraste, foco, toque ≥ 44 px, estados no solo por color, QR ≥ 280 px, monto legible en video. Arreglar todo lo alto en `silvestre/h9-a11y`.
-- [ ] (silvestre) e2e: smoke de rutas públicas (`/`, `/login`, `/ayuda/codi`, `/cobro/inexistente` → mensaje claro, `/factura/token-falso` → mensaje claro) y `e2e/panel.spec.ts` para el guard (sin sesión → `/login`).
-- [ ] (silvestre) Prueba exploratoria en el celular (Android/iOS) de `/cobro` y `/factura`: anotar bugs en `STATUS.md`.
+**Silvestre**
+- [ ] (silvestre) Terminar y fusionar H7. Si no sale hoy a las 23:59, se recorta y se borra de los entregables (decide Diego).
+- [ ] (silvestre) `silvestre/e2e-smoke`: e2e de rutas públicas (`/cobro/inexistente` y `/factura/token-falso` con mensaje claro), guard del panel (sin sesión → `/login`), `/login` con `ring-ring` sólido; `shots` con todas las pantallas (incluye `/panel/mesa` y `/factura/[token]`).
 
-### Sábado 12 · margen y entrega · ⚠️ 23:59
+### Vie 11 · calidad, video y entregables · 🧊 congelar código 18:00
 
-- [ ] (diego + silvestre) Solo arreglos de bugs; nada nuevo.
-- [ ] (diego) En la mañana: un cobro real de punta a punta en producción (demo en incógnito, login demo).
-- [ ] (diego) Repo público (si se decidió) tras revisar secretos; video subido y abriendo sin sesión.
-- [ ] (diego) Checklist de `docs/entregables/README.md` (§10) completo; integrantes iguales al portal.
+**Diego**
+- [ ] (diego) `diego/h10-entregables`: quitar `[PENDIENTE]` y `‹…›` de `descripcion.md` y `TESTING.md` según lo que sí funcione; `node docs/entregables/count-words.mjs` (≤ 500 / ≤ 1000); copiar `TESTING.md` y `THIRD_PARTY.md` a la raíz; revisar `THIRD_PARTY.md` contra `package.json`.
+- [ ] (diego) Grabar el video (≤ 3 min, meta 2:45): problema → cobro CoDi real → "Pagada" en vivo + factura. Silvestre paga el QR en cámara.
+- [ ] (diego) Decidir visibilidad del repo (propuesta: público el 12, tras revisar secretos).
+
+**Silvestre** (desde las 12:00 también dueño de la UI de Diego)
+- [ ] (silvestre) `silvestre/h9-a11y`: crítica de diseño + a11y WCAG 2.1 AA de `/cobro`, `/panel`, formularios, `/panel/mesa` y `/factura` sobre capturas reales (contraste, foco, toque ≥ 44 px, estados no solo por color, QR ≥ 280 px, monto legible en video). Arreglar todo lo alto antes de las 18:00; anotar en `docs/design/a11y-review-h9.md`.
+- [ ] (silvestre) Prueba en celular (Android e iOS si se puede) de `/cobro`, `/factura` y `/ayuda/codi`; bugs a `STATUS.md`.
+
+### Sáb 12 · margen y entrega · ⚠️ 23:59
+
+- [ ] (diego + silvestre) Solo arreglos de bugs.
+- [ ] (diego) En la mañana: cobro real de punta a punta en producción, en incógnito, con el login demo.
+- [ ] (diego) Repo público si se decidió; video abriendo sin sesión; checklist §10 de `docs/entregables/README.md`; integrantes iguales al portal.
 - [ ] (diego) **Enviar en pey.build antes de las 20:00.** Demo en línea hasta el 31 ene 2027.
 
 ---
