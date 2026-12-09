@@ -63,7 +63,7 @@ Cada quien toca solo sus archivos. Si necesitas cambiar uno del otro, avísale y
 
 **Diego** (H3/H4 real + H5)
 - [ ] (diego) Ciclo real completo con la key de pruebas; arreglar lo que salga (`src/lib/pey`, webhook). Revisar logs en Vercel.
-- [ ] (diego) **H5 panel en vivo** (`diego/h5-panel-live`): `/panel` escucha `sales` del día con `onSnapshot`; KPIs Cobrado / Pendiente / Vencido (vencida por `expiresAt` al leer); lista con `SaleRow` (estado de pago + factura); resaltado breve de la fila que cambia (respeta `prefers-reduced-motion`); `aria-live` solo de la fila que cambia; alertas de `AMOUNT_MISMATCH` y `extraPayments`.
+- [x] (cloud) **H5 panel en vivo** (`diego/h5-panel-live`): `/panel` escucha `sales` del día con `onSnapshot`; KPIs Cobrado / Pendiente / Vencido (vencida por `expiresAt` al leer); lista con `SaleRow` (estado de pago + factura); resaltado breve de la fila que cambia (respeta `prefers-reduced-motion`); `aria-live` solo de la fila que cambia; alertas de `AMOUNT_MISMATCH` y `extraPayments`.
 - [ ] (diego) **H5 verificar pago** (`diego/h5-verify`): `POST /api/sales/[id]/verify` (una consulta a `GET /transaction/codi/qr/{id}`, sin polling) + tests + botón "Verificar pago" en pendientes.
 - [ ] (diego) Postulación en pey.build.
 
