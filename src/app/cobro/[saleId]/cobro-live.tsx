@@ -8,6 +8,7 @@ import { Logo } from "@/components/cuadralo/logo";
 import { Money } from "@/components/cuadralo/money";
 import { QrPanel } from "@/components/cuadralo/qr-panel";
 import { SaleStatusPill } from "@/components/cuadralo/status-pill";
+import { VerifyPaymentButton } from "@/components/cuadralo/verify-payment-button";
 import { buttonVariants } from "@/components/ui/button";
 import { clientDb } from "@/lib/firebase/client";
 import { useAuthUser } from "@/lib/firebase/use-auth";
@@ -98,10 +99,14 @@ export function CobroLive({ saleId }: { saleId: string }) {
             ) : null}
           </div>
         ) : status === "EXPIRED" ? (
-          <div className="rounded-xl border bg-sheet px-8 py-10">
-            <p className="text-xl font-semibold">Este cobro venció</p>
-            <p className="mt-1 text-muted-foreground">Pide a quien te cobra que genere uno nuevo.</p>
-          </div>
+          <>
+            <div className="rounded-xl border bg-sheet px-8 py-10">
+              <p className="text-xl font-semibold">Este cobro venció</p>
+              <p className="mt-1 text-muted-foreground">Pide a quien te cobra que genere uno nuevo.</p>
+            </div>
+            {/* A payment made before the deadline may still be on its way: let the seller check once. */}
+            {seller ? <VerifyPaymentButton saleId={saleId} className="justify-center" /> : null}
+          </>
         ) : status === "AMOUNT_MISMATCH" ? (
           <div className="rounded-xl border border-alert bg-sheet px-8 py-10">
             <p className="text-xl font-semibold">El monto pagado no coincide</p>
@@ -119,6 +124,8 @@ export function CobroLive({ saleId }: { saleId: string }) {
                 Vence en <span className="font-semibold text-ink">{formatCountdown(expiresAt - now)}</span>
               </p>
             ) : null}
+            {/* Only the signed-in seller: the paying customer never sees it. */}
+            {seller ? <VerifyPaymentButton saleId={saleId} className="justify-center" /> : null}
           </>
         )}
       </div>

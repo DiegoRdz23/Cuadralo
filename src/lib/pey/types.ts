@@ -19,8 +19,21 @@ export interface CreateCodiQrResult {
   qrString: string;
 }
 
+/** One item of GET /transaction/codi/qr/{id} (CLAUDE.md §6.4), trimmed to what we keep. */
+export interface CodiQrTransaction {
+  id: string;
+  /** "PENDING" | "PAID" per docs; kept as string so an unknown value is never read as paid. */
+  status: string;
+  /** Pesos. */
+  amount: number;
+  /** Unix seconds, only once paid. TODO(confirm): seconds like the webhook's datePaid. */
+  datePaid?: number;
+}
+
 export type PeyErrorType =
   | "INVALID_REQUEST"
+  | "INCOMPLETE_PARAMETERS"
+  | "NOT_FOUND"
   | "PEY_CONSISTENCY_ERROR"
   | "INVALID_STATE"
   | "INVALID_AMOUNT"

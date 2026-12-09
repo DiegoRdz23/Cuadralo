@@ -4,6 +4,20 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-09 · cloud · H5 Verificar pago (rama `claude/project-thread-03ic92`)
+
+**Quedó**
+- `POST /api/sales/[id]/verify` → `{ status, result, checkedPey }`. Una sola consulta a `GET /transaction/codi/qr/{id}` por clic; si la venta ya no está `PENDING` no llama a pey. Enfriamiento de 15 s por venta guardado en Firestore (`lastVerifiedAt`, en transacción), así dos pestañas no gastan dos llamadas. 429 local con `Retry-After`.
+- Mismo `applyPayment` que el webhook. Nuevo resultado `ALREADY_APPLIED`: si el webhook y "Verificar pago" reportan la misma transferencia, no cuenta como pago extra ni factura doble (match por id de transacción; si uno de los dos vino de "Verificar pago", también por segundo de pago + monto). Se guarda `paidVia: WEBHOOK | VERIFY`.
+- Botón "Verificar pago" (44 px) en filas pendientes del panel (también si ya se ven "Vencida") y en `/cobro/[id]` solo para el vendedor con sesión. Mensaje en `role="status"`.
+- Verificación: lint ✅, typecheck ✅, test ✅ (81), build ✅.
+
+**No confirmado** (`TODO(confirm)`)
+- Que `items[].id` de la consulta sea el mismo `transactionId` del webhook, y que `datePaid` venga en segundos. La forma de la respuesta sale de CLAUDE.md §6.4; el openapi.json no la detalla.
+- No se ha corrido contra pey real: falta un clic en el preview con una venta pagada cuyo webhook no llegó (o desactivando el webhook un momento).
+
+---
+
 ## 2026-12-08 · cloud · Reparto de tareas Diego / Silvestre (rama `claude/project-thread-7snb6u`)
 
 **Quedó**

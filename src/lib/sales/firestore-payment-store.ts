@@ -2,6 +2,7 @@ import "server-only";
 import { FieldValue, Timestamp, type Firestore } from "firebase-admin/firestore";
 import { decidePayment, type PaymentStore, type SaleSnapshot } from "./payments";
 import type { SaleMode, SaleStatus } from "./types";
+import type { VerifyClaim, VerifyDeps } from "./verify";
 
 export function firestorePaymentStore(db: Firestore): PaymentStore {
   const events = db.collection("webhookEvents");
@@ -57,6 +58,10 @@ export function firestorePaymentStore(db: Firestore): PaymentStore {
           amount: Number(snap.get("amount")),
           mode: snap.get("mode") as SaleMode,
           hasCustomer: Boolean(snap.get("customer")),
+          peyTransactionId: (snap.get("peyTransactionId") as string | undefined) ?? null,
+          paidAtMs: (snap.get("paidAt") as Timestamp | undefined)?.toMillis() ?? null,
+          paidAmount: typeof snap.get("paidAmount") === "number" ? (snap.get("paidAmount") as number) : null,
+          paidVia: (snap.get("paidVia") as SaleSnapshot["paidVia"] | undefined) ?? null,
         };
         const decision = decidePayment(sale, payment);
         const pubRef = publicSales.doc(saleId);
@@ -68,6 +73,7 @@ export function firestorePaymentStore(db: Firestore): PaymentStore {
             paidAt,
             paidAmount: payment.amount,
             peyTransactionId: payment.transactionId,
+            paidVia: payment.source ?? "WEBHOOK",
           });
           tx.update(pubRef, { status: "PAID", paidAt });
         } else if (decision.kind === "AMOUNT_MISMATCH") {
@@ -76,13 +82,40 @@ export function firestorePaymentStore(db: Firestore): PaymentStore {
             paidAt,
             paidAmount: payment.amount,
             peyTransactionId: payment.transactionId,
+            paidVia: payment.source ?? "WEBHOOK",
           });
           tx.update(pubRef, { status: "AMOUNT_MISMATCH" });
-        } else {
+        } else if (decision.kind === "DUPLICATE_PAYMENT") {
           tx.update(ref, { extraPayments: FieldValue.increment(1) });
         }
+        // ALREADY_APPLIED: the same transfer reported again (webhook + "Verificar pago"): nothing to write.
         return { decision, sale };
       });
     },
   };
+}
+
+/** claimVerify for "Verificar pago": cooldown stamped in a transaction so two tabs can't both call pey. */
+export function firestoreVerifyClaim(db: Firestore): VerifyDeps["claimVerify"] {
+  const sales = db.collection("sales");
+  return (saleId, now, cooldownMs) =>
+    db.runTransaction(async (tx): Promise<VerifyClaim> => {
+      const ref = sales.doc(saleId);
+      const snap = await tx.get(ref);
+      if (!snap.exists) return { kind: "NOT_FOUND" };
+
+      const sale = {
+        status: snap.get("status") as SaleStatus,
+        codiQrId: (snap.get("codiQrId") as string | undefined) ?? null,
+        expiresAt: (snap.get("expiresAt") as Timestamp).toDate(),
+      };
+      if (sale.status !== "PENDING") return { kind: "OK", sale };
+
+      const last = (snap.get("lastVerifiedAt") as Timestamp | undefined)?.toMillis();
+      if (last !== undefined && now.getTime() - last < cooldownMs) {
+        return { kind: "TOO_SOON", retryAfterMs: cooldownMs - (now.getTime() - last) };
+      }
+      tx.update(ref, { lastVerifiedAt: Timestamp.fromDate(now) });
+      return { kind: "OK", sale };
+    });
 }

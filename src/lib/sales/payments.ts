@@ -7,7 +7,8 @@ export type PaymentResult =
   | "AMOUNT_MISMATCH"
   | "SALE_NOT_FOUND"
   | "IGNORED_TYPE"
-  | "DUPLICATE_EVENT";
+  | "DUPLICATE_EVENT"
+  | "ALREADY_APPLIED";
 
 /** Only the fields we keep from a payment (§8.4: no clabe, bankCode, accountType, trackingKey). */
 export interface Payment {
@@ -16,25 +17,56 @@ export interface Payment {
   paidAt: Date;
   codiQrId: string | null;
   numRef: string | null;
+  /** Who reported it. Missing = webhook. */
+  source?: PaymentSource;
 }
+
+export type PaymentSource = "WEBHOOK" | "VERIFY";
 
 export interface SaleSnapshot {
   status: SaleStatus;
   amount: number;
   mode: SaleMode;
   hasCustomer: boolean;
+  /** The payment already recorded on the sale (webhook or "Verificar pago"), if any. */
+  peyTransactionId?: string | null;
+  paidAtMs?: number | null;
+  paidAmount?: number | null;
+  paidVia?: PaymentSource | null;
 }
 
 export type PaymentDecision =
   | { kind: "PAID" }
+  | { kind: "ALREADY_APPLIED" }
   | { kind: "DUPLICATE_PAYMENT" }
   | { kind: "AMOUNT_MISMATCH" };
 
 const cents = (n: number) => Math.round(n * 100);
 
+/**
+ * True when `payment` is the one already recorded on the sale. The webhook and "Verificar pago" can both
+ * report the same transfer; seeing it twice must not count as a second payment.
+ * Match by pey transaction id. When one side came from "Verificar pago" we also accept the same paid
+ * second and amount, in case the lookup's item id differs from the webhook's transactionId
+ * (TODO(confirm) with pey). Two webhooks are only ever matched by id.
+ */
+export function isRecordedPayment(sale: SaleSnapshot, payment: Payment): boolean {
+  if (sale.peyTransactionId && payment.transactionId && sale.peyTransactionId === payment.transactionId) return true;
+  const viaVerify = sale.paidVia === "VERIFY" || payment.source === "VERIFY";
+  return (
+    viaVerify &&
+    sale.paidAtMs != null &&
+    sale.paidAmount != null &&
+    Math.floor(sale.paidAtMs / 1000) === Math.floor(payment.paidAt.getTime() / 1000) &&
+    cents(sale.paidAmount) === cents(payment.amount)
+  );
+}
+
 /** Pure business rule (§8.3). A second payment to the same QR never invoices twice. */
 export function decidePayment(sale: SaleSnapshot, payment: Payment): PaymentDecision {
-  if (sale.status === "PAID" || sale.status === "AMOUNT_MISMATCH") return { kind: "DUPLICATE_PAYMENT" };
+  if (sale.status === "PAID" || sale.status === "AMOUNT_MISMATCH") {
+    return isRecordedPayment(sale, payment) ? { kind: "ALREADY_APPLIED" } : { kind: "DUPLICATE_PAYMENT" };
+  }
   if (cents(payment.amount) !== cents(sale.amount)) return { kind: "AMOUNT_MISMATCH" };
   return { kind: "PAID" };
 }
@@ -47,6 +79,11 @@ export function toPayment(event: PeyPaymentEvent, now: Date): Payment {
     codiQrId: event.codiQrId ?? null,
     numRef: event.numRef ?? null,
   };
+}
+
+/** Mode A with tax data gets its CFDI right after the payment is marked (H6). */
+export function shouldInvoice(sale: SaleSnapshot): boolean {
+  return sale.mode === "VENDOR" && sale.hasCustomer;
 }
 
 export interface PaymentStore {
@@ -102,7 +139,7 @@ export async function handlePaymentEvent(
     const result = applied.decision.kind;
     await store.finishEvent(webhookId, result, saleId);
 
-    if (result === "PAID" && applied.sale.mode === "VENDOR" && applied.sale.hasCustomer && onPaidWithInvoice) {
+    if (result === "PAID" && shouldInvoice(applied.sale) && onPaidWithInvoice) {
       try {
         await onPaidWithInvoice(saleId);
       } catch (e) {

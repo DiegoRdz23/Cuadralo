@@ -1,4 +1,4 @@
-import type { CreateCodiQrInput, CreateCodiQrResult, PeyErrorType } from "./types";
+import type { CodiQrTransaction, CreateCodiQrInput, CreateCodiQrResult, PeyErrorType } from "./types";
 
 export class PeyError extends Error {
   constructor(
@@ -67,13 +67,39 @@ export class PeyClient {
     return { id: body.id, qrString: body.qrString };
   }
 
-  private async post(path: string, payload: unknown, expected: number): Promise<unknown> {
+  /**
+   * GET /transaction/codi/qr/{id} → transactions of a QR we created (20 per page; first page only).
+   * Only for the manual "Verificar pago" button: never call it in a loop (rate limits, 429 CALL_LIMIT_REACHED).
+   * Item shape from CLAUDE.md §6.4. TODO(confirm): items[].id is the same id the webhook sends as transactionId.
+   */
+  async getCodiQrTransactions(codiQrId: string): Promise<CodiQrTransaction[]> {
+    const body = await this.request("GET", `/transaction/codi/qr/${encodeURIComponent(codiQrId)}`, undefined, 200);
+    if (!isRecord(body) || !Array.isArray(body.items)) {
+      throw new PeyError(502, "UNKNOWN", "Unexpected response from GET /transaction/codi/qr/{id}");
+    }
+    return body.items.filter(isRecord).flatMap((item): CodiQrTransaction[] => {
+      const amount = Number(item.amount);
+      if (typeof item.id !== "string" || typeof item.status !== "string" || !Number.isFinite(amount)) return [];
+      const datePaid = Number(item.datePaid);
+      // Only what we need: no metadata (it can carry bank data we never store, §8.4).
+      return [{ id: item.id, status: item.status, amount, datePaid: Number.isFinite(datePaid) && datePaid > 0 ? datePaid : undefined }];
+    });
+  }
+
+  private post(path: string, payload: unknown, expected: number): Promise<unknown> {
+    return this.request("POST", path, payload, expected);
+  }
+
+  private async request(method: "GET" | "POST", path: string, payload: unknown, expected: number): Promise<unknown> {
     let res: Response;
     try {
       res = await this.fetchImpl(`${this.baseUrl}${path}`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${this.opts.apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        method,
+        headers: {
+          Authorization: `Bearer ${this.opts.apiKey}`,
+          ...(payload === undefined ? {} : { "Content-Type": "application/json" }),
+        },
+        body: payload === undefined ? undefined : JSON.stringify(payload),
         signal: AbortSignal.timeout(this.timeoutMs),
         cache: "no-store",
       });
