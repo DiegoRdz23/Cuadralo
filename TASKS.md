@@ -57,7 +57,7 @@ Cada quien toca solo sus archivos. Si necesitas cambiar uno del otro, avísale y
 **Silvestre**
 - [ ] (silvestre) Clonar con `docs/setup/equipo-git.md`, `npm ci`, `.env.local`, `npm run dev`, `/api/health` en `true`.
 - [ ] (silvestre) Correr los 4 checks en su compu: `npm run lint; npm run typecheck; npm test; npm run build`.
-- [ ] (silvestre) **CI** (`silvestre/ci-checks`): `.github/workflows/ci.yml` en cada PR y push a `main` con Node 22 → `npm ci`, `lint`, `typecheck`, `test`, `build`, y `e2e` (Playwright con `npx playwright install --with-deps chromium`). Sin secretos (el build no los necesita). Primer PR para estrenar el flujo de squash.
+- [x] (silvestre) **CI** (`silvestre/ci-checks`, PR abierto 8 dic): `.github/workflows/ci.yml` en cada PR y push a `main` con Node 22 → `npm ci`, `lint`, `typecheck`, `test`, `build`, y `e2e` (Playwright con `npx playwright install --with-deps chromium`). Sin secretos (el build no los necesita). Primer PR para estrenar el flujo de squash.
 
 ### Miércoles 9 · ciclo real + panel + factura
 
