@@ -4,6 +4,17 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-08 19:50 CDMX · silvestre (con Claude) · CI en GitHub Actions (rama `silvestre/ci-checks`)
+
+**Quedó**
+- `.github/workflows/ci.yml`: en cada PR y push a `main`, Node 22 → `npm ci`, `lint`, `typecheck`, `test`, `build`, Playwright Chromium y `npm run e2e` (smoke + ayuda, móvil y escritorio). Si falla, sube `test-results/` como artefacto.
+- **Sin secretos ni env vars dummy.** Sin llaves, `/api/sales` responde 401 y `/api/webhooks/pey` 503 antes de llamar a nada; el CI nunca toca pey, Facturapi ni Firestore reales.
+- Verificación local sin `.env.local`: lint ✅, typecheck ✅, test ✅ (81), build ✅, e2e ✅ (16).
+
+**Siguiente:** que Diego marque el check `CI / Lint, types, tests, build, e2e` como requerido en la protección de `main` (Settings → Branches), si quiere bloquear merges en rojo.
+
+---
+
 ## 2026-12-09 · cloud · H5 Verificar pago (rama `claude/project-thread-03ic92`)
 
 **Quedó**
