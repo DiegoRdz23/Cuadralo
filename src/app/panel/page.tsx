@@ -1,10 +1,7 @@
 import Link from "next/link";
-import { Receipt } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/cuadralo/empty-state";
-import { KpiCard } from "@/components/cuadralo/kpi-card";
+import { LivePanel } from "./live-panel";
 
-// H5 replaces the zeros with live Firestore data (onSnapshot).
 export default function PanelPage() {
   return (
     <div className="flex flex-col gap-8">
@@ -18,17 +15,7 @@ export default function PanelPage() {
         </Button>
       </div>
 
-      <section aria-label="Resumen del día" className="grid gap-3 sm:grid-cols-3">
-        <KpiCard label="Cobrado" amount={0} count={0} tone="paid" />
-        <KpiCard label="Pendiente" amount={0} count={0} tone="pending" />
-        <KpiCard label="Vencido" amount={0} count={0} tone="expired" />
-      </section>
-
-      <EmptyState
-        icon={Receipt}
-        title="Aún no hay ventas hoy"
-        description="Registra una venta para generar su cobro CoDi. Cuando tu cliente pague, aparecerá aquí como pagada."
-      />
+      <LivePanel />
     </div>
   );
 }
