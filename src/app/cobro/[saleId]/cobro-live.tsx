@@ -8,7 +8,10 @@ import { Logo } from "@/components/cuadralo/logo";
 import { Money } from "@/components/cuadralo/money";
 import { QrPanel } from "@/components/cuadralo/qr-panel";
 import { SaleStatusPill } from "@/components/cuadralo/status-pill";
+import { buttonVariants } from "@/components/ui/button";
 import { clientDb } from "@/lib/firebase/client";
+import { useAuthUser } from "@/lib/firebase/use-auth";
+import { cn } from "@/lib/utils";
 import { formatCountdown } from "@/lib/sales/countdown";
 import { effectiveSaleStatus, type SaleMode, type SaleStatus } from "@/lib/sales/types";
 
@@ -27,6 +30,8 @@ type State = { kind: "loading" } | { kind: "missing" } | { kind: "error" } | { k
 export function CobroLive({ saleId }: { saleId: string }) {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [now, setNow] = useState<number | null>(null);
+  // Only the signed-in seller gets panel links; the paying customer just sees the receipt.
+  const seller = useAuthUser();
 
   useEffect(
     () =>
@@ -73,6 +78,19 @@ export function CobroLive({ saleId }: { saleId: string }) {
             <CircleCheck aria-hidden className="size-20 text-paid-ink" />
             <p className="text-2xl font-bold">Pago recibido</p>
             <p className="text-muted-foreground">Gracias. Ya puedes cerrar esta página.</p>
+            {seller ? (
+              <div className="mt-3 flex flex-wrap justify-center gap-3">
+                <Link href="/panel" className={cn(buttonVariants({ size: "lg" }))}>
+                  Volver al panel
+                </Link>
+                <Link
+                  href={sale.mode === "RESTAURANT" ? "/panel/mesa" : "/panel/ventas/nueva"}
+                  className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+                >
+                  Nuevo cobro
+                </Link>
+              </div>
+            ) : null}
           </div>
         ) : status === "EXPIRED" ? (
           <div className="rounded-xl border bg-sheet px-8 py-10">
