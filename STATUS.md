@@ -6,7 +6,18 @@ Una entrada por sesión, la más reciente arriba.
 
 ## 2026-12-09 · cloud · Reparto v2 (rama `claude/project-thread-7snb6u`)
 
-**Quedó:** `TASKS.md` → "Reparto v2": lo hecho al mar 8 (cobro real, webhook, panel, Verificar pago, facturas de prueba), carriles nuevos por archivo y plan del mar 8 al sáb 12. Diego: factura en el panel, pulido de `/cobro`, H8, entregables y video. Silvestre: validación de RFC, Modo B completo, e2e y pasada final de a11y. PR 17 (CI) en verde, falta fusionar. Solo documentación.
+**Quedó:** `TASKS.md` → "Reparto v2": lo hecho al mar 8 (cobro real, webhook, panel, Verificar pago, facturas de prueba), carriles nuevos por archivo y plan del mar 8 al sáb 12. Diego: factura en el panel, pulido de `/cobro`, H8, entregables y video. Silvestre: validación de RFC, Modo B completo, e2e y pasada final de a11y. PR 17 (CI) fusionado. Solo documentación.
+
+---
+
+## 2026-12-08 19:50 CDMX · silvestre (con Claude) · CI en GitHub Actions (rama `silvestre/ci-checks`)
+
+**Quedó**
+- `.github/workflows/ci.yml`: en cada PR y push a `main`, Node 22 → `npm ci`, `lint`, `typecheck`, `test`, `build`, Playwright Chromium y `npm run e2e` (smoke + ayuda, móvil y escritorio). Si falla, sube `test-results/` como artefacto.
+- **Sin secretos ni env vars dummy.** Sin llaves, `/api/sales` responde 401 y `/api/webhooks/pey` 503 antes de llamar a nada; el CI nunca toca pey, Facturapi ni Firestore reales.
+- Verificación local sin `.env.local`: lint ✅, typecheck ✅, test ✅ (81), build ✅, e2e ✅ (16).
+
+**Siguiente:** que Diego marque el check `CI / Lint, types, tests, build, e2e` como requerido en la protección de `main` (Settings → Branches), si quiere bloquear merges en rojo.
 
 ---
 

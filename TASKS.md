@@ -13,7 +13,7 @@ Marca con tu nombre antes de empezar: `- [ ] (diego) …` / `- [ ] (silvestre) �
 - [x] H5: panel en vivo con KPIs, lista y alertas (PR 13) · "Verificar pago" con una consulta manual (PR 15).
 - [x] Facturas de prueba con Facturapi saliendo al pagar (dicho por Diego; anotar fecha y hora en `STATUS.md`).
 - [x] Env vars en Vercel, webhook en pey, `.env.local` a Silvestre, ramas viejas borradas, contactos del jurado (fuera del repo).
-- [x] CI de GitHub Actions: **PR 17 en verde, listo para fusionar** (Diego le da el OK).
+- [x] CI de GitHub Actions (Silvestre, PR 17, fusionado).
 
 ### Carriles (dueño de cada archivo hasta el congelamiento)
 
@@ -36,7 +36,7 @@ Ambos hacen de todo, pero **cada archivo tiene un solo dueño**. Si necesitas un
 ### Mar 8 (noche) · hoy
 
 **Diego**
-- [ ] (diego) **Fusionar PR 17 (CI)**. Desde ahí todo PR debe salir verde antes del squash.
+- [x] (diego) **Fusionar PR 17 (CI)** (9 dic). Desde ahí todo PR debe salir verde antes del squash. Opcional: marcar el check como requerido en Settings → Branches.
 - [ ] (diego) **Postulación en pey.build** (cierra jue 10, 23:59; hacerla hoy o mañana temprano): nombre, descripción breve, categoría e integrantes exactos (Diego Rodriguez Alvarez, Luis Carlos Silvestre Villa Guzman).
 - [ ] (diego) Anotar en `STATUS.md` el ciclo real (hora, monto, venta → Pagada) y la primera factura de prueba.
 
