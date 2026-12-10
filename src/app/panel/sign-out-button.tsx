@@ -13,7 +13,7 @@ export function SignOutButton() {
         await signOut(clientAuth());
         router.replace("/login");
       }}
-      className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-muted-foreground outline-none hover:bg-accent hover:text-ink focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-muted-foreground outline-none hover:bg-accent hover:text-ink focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       Salir
     </button>

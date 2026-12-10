@@ -62,28 +62,41 @@ export function CobroLive({ saleId }: { saleId: string }) {
   const expiresAt = sale.expiresAt.toMillis();
   const status = now === null ? sale.status : effectiveSaleStatus(sale.status, expiresAt, now);
   const paid = status === "PAID";
+  // Announced once per state change. The countdown stays outside any live region:
+  // inside one, screen readers would read it every second (WCAG 4.1.3 / 2.2.2).
+  const announcement = paid
+    ? "Pago recibido."
+    : status === "EXPIRED"
+      ? "Este cobro venció."
+      : status === "AMOUNT_MISMATCH"
+        ? "El monto pagado no coincide."
+        : "";
 
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center gap-6 px-6 py-8 text-center">
+    <div className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center gap-6 px-4 py-8 text-center sm:px-6">
       {seller && !paid ? (
-        <Link href="/panel" className="self-start text-sm font-medium underline underline-offset-4">
+        <Link href="/panel" className="inline-flex min-h-11 items-center self-start text-sm font-medium underline underline-offset-4">
           ← Volver al panel
         </Link>
       ) : null}
       <Logo />
       <div className="flex flex-col items-center gap-2">
-        <p className="text-lg text-muted-foreground">{sale.concept}</p>
+        <h1 className="text-lg font-normal tracking-normal text-muted-foreground">{sale.concept}</h1>
         <Money amount={sale.amount} size="xl" />
       </div>
 
-      <div aria-live="polite" className="flex flex-col items-center gap-4">
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
+
+      <div className="flex flex-col items-center gap-4">
         <SaleStatusPill status={status} className="text-base" />
 
         {paid ? (
           <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-paid bg-paid/10 px-10 py-12 animate-in fade-in zoom-in-95 duration-500 motion-reduce:animate-none">
             <CircleCheck aria-hidden className="size-20 text-paid-ink" />
             <p className="text-2xl font-bold">Pago recibido</p>
-            <p className="text-muted-foreground">Gracias. Ya puedes cerrar esta página.</p>
+            <p>Gracias. Ya puedes cerrar esta página.</p>
             {seller ? (
               <div className="mt-3 flex flex-wrap justify-center gap-3">
                 <Link href="/panel" className={cn(buttonVariants({ size: "lg" }))}>
@@ -116,7 +129,7 @@ export function CobroLive({ saleId }: { saleId: string }) {
               caption="Abre la app de tu banco, entra a CoDi o “Cobrar y pagar con QR” y escanea este código."
             />
             {now !== null ? (
-              <p className="text-muted-foreground">
+              <p role="timer" className="text-muted-foreground">
                 Vence en <span className="font-semibold text-ink">{formatCountdown(expiresAt - now)}</span>
               </p>
             ) : null}
