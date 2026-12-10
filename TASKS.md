@@ -41,7 +41,7 @@ Ambos hacen de todo, pero **cada archivo tiene un solo dueño**. Si necesitas un
 - [ ] (diego) Anotar en `STATUS.md` el ciclo real (hora, monto, venta → Pagada) y la primera factura de prueba.
 
 **Silvestre**
-- [ ] (silvestre) `silvestre/h6-rfc`: `src/lib/invoices/validation.ts` (RFC de persona física 13 / moral 12 con regex del SAT, régimen ↔ uso CFDI, CP de 5 dígitos) + tests, conectado en `new-sale-form.tsx` con errores en español junto a cada campo.
+- [x] (silvestre) `silvestre/h6-rfc`: `src/lib/invoices/validation.ts` (RFC de persona física 13 / moral 12 con regex del SAT, régimen ↔ uso CFDI, CP de 5 dígitos) + tests, conectado en `new-sale-form.tsx` con errores en español junto a cada campo.
 
 ### Mié 9 · factura en el panel + Modo B
 
