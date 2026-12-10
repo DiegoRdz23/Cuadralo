@@ -52,7 +52,7 @@ Ambos hacen de todo, pero **cada archivo tiene un solo dueño**. Si necesitas un
 - [ ] (diego) Decidir con Silvestre si se reutiliza su código en C#. Si no, `THIRD_PARTY.md` → "Ninguno".
 
 **Silvestre**
-- [ ] (silvestre) `silvestre/h7-mesa`: `/panel/mesa` con concepto + monto → `POST /api/sales` con `mode: 'RESTAURANT'` → `/cobro/[id]`.
+- [x] (silvestre) `silvestre/h7-mesa`: `/panel/mesa` con concepto + monto → `POST /api/sales` con `mode: 'RESTAURANT'` → `/cobro/[id]`.
 - [x] (silvestre) `silvestre/h7-factura`: `onPaidRestaurant` crea `invoiceRequests/{token}` (un solo uso, expira en 24 h) y escribe `invoiceLinkToken` en `publicSales`; `POST /api/invoice-requests/[token]` (zod con la validación de RFC, guarda `customer`, llama `issueInvoiceForSale`, marca `usedAt`); `/factura/[token]` (formulario fiscal → "Factura enviada" → PDF/XML); `<InvoiceRequestLink>`; regla en `firestore.rules`; tests (token usado, vencido, inexistente, doble envío).
 
 ### Jue 10 · pulido de cobro, key de Diego · ⚠️ postulación 23:59
