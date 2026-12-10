@@ -9,8 +9,8 @@ Método: lectura de código; axe-core 4 (WCAG 2.0/2.1/2.2 A y AA + best practice
 | # | Pantalla | Hallazgo | Criterio | Arreglo | PR |
 |---|---|---|---|---|---|
 | 1 | `/cobro` | La cuenta regresiva estaba dentro del `aria-live`: un lector de pantalla leería "Vence en…" cada segundo | 4.1.3 / 2.2.2 | `role="status"` oculto que anuncia solo el cambio de estado; cuenta regresiva como `role="timer"` | 23 |
-| 2 | Formularios (nueva venta, mesa, factura) | Al enviar con errores el foco se quedaba en el botón; con lector de pantalla no se sabía qué falló | 3.3.1 / 4.1.3 | El foco salta al primer campo con `aria-invalid`, que ya lee su error por `aria-describedby` (`src/lib/forms/focus-first-invalid.ts`) | este |
-| 3 | `/cobro` pagado y `/factura` "Factura enviada" | Texto gris sobre el verde de pagado: 4.42:1 | 1.4.3 | Texto en tinta (12:1) | 23 y este |
+| 2 | Formularios (nueva venta, mesa, factura) | Al enviar con errores el foco se quedaba en el botón; con lector de pantalla no se sabía qué falló | 3.3.1 / 4.1.3 | El foco salta al primer campo con `aria-invalid`, que ya lee su error por `aria-describedby` (`src/lib/forms/focus-first-invalid.ts`) | 24 |
+| 3 | `/cobro` pagado y `/factura` "Factura enviada" | Texto gris sobre el verde de pagado: 4.42:1 | 1.4.3 | Texto en tinta (12:1) | 23 y 24 |
 | 4 | `/cobro` | QR de ~271 px en un Pixel 7 por los paddings | Regla QR ≥ 280 px | `QrPanel` `p-3` en móvil, `/cobro` `px-4`: 300 px desde 390 px, 278 px en 360 px | 23 |
 | 5 | Header del panel | Logo y "Salir" con `ring-ring/50` (≈2:1) | 1.4.11 / 2.4.7 | `ring-ring` sólido con offset | 23 |
 
