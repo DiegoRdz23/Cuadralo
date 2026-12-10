@@ -3,6 +3,7 @@
 import { CircleCheck } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { focusFirstInvalid } from "@/lib/forms/focus-first-invalid";
 import { fiscalCustomerSchema } from "@/lib/invoices/validation";
 import { cfdiUses, taxSystems } from "@/lib/sales/sat-catalogs";
 import { fieldErrors } from "@/lib/sales/schema";
@@ -63,14 +64,17 @@ export function InvoiceRequestForm({ token, previousError }: { token: string; pr
     name,
     "aria-invalid": !!errors[name],
     "aria-describedby": errors[name] ? `${name}-error` : hint ? `${name}-hint` : undefined,
+    "aria-required": true,
   });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
     setFormError(null);
     const parsed = fiscalCustomerSchema.safeParse(c);
     if (!parsed.success) {
       setErrors(fieldErrors(parsed.error));
+      focusFirstInvalid(form);
       return;
     }
     setErrors({});
@@ -83,7 +87,10 @@ export function InvoiceRequestForm({ token, previousError }: { token: string; pr
       });
       const json = await res.json().catch(() => null);
       if (!res.ok) {
-        if (json?.error?.fields) setErrors(json.error.fields);
+        if (json?.error?.fields) {
+          setErrors(json.error.fields);
+          focusFirstInvalid(form);
+        }
         setFormError(json?.error?.message ?? "No pudimos pedir tu factura. Inténtalo de nuevo.");
         return;
       }
@@ -104,7 +111,7 @@ export function InvoiceRequestForm({ token, previousError }: { token: string; pr
       <div role="status" className="flex flex-col items-center gap-3 rounded-xl border-2 border-paid bg-paid/10 px-6 py-10 text-center animate-in fade-in zoom-in-95 duration-500 motion-reduce:animate-none">
         <CircleCheck aria-hidden className="size-14 text-paid-ink" />
         <p className="text-2xl font-bold">Factura enviada</p>
-        <p className="text-muted-foreground">Te la mandamos a {c.email.trim().toLowerCase()}.</p>
+        <p>Te la mandamos a {c.email.trim().toLowerCase()}.</p>
         <InvoiceDownloads token={token} />
       </div>
     ) : (
@@ -117,7 +124,7 @@ export function InvoiceRequestForm({ token, previousError }: { token: string; pr
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <p className="text-muted-foreground">Escribe tus datos como aparecen en tu Constancia de Situación Fiscal.</p>
+      <p className="text-muted-foreground">Escribe tus datos como aparecen en tu Constancia de Situación Fiscal. Todos los campos son obligatorios.</p>
       <Field label="RFC" name="taxId" error={errors.taxId} hint="13 caracteres si eres persona física, 12 si es empresa.">
         <input
           {...a11y("taxId", true)}
@@ -150,7 +157,7 @@ export function InvoiceRequestForm({ token, previousError }: { token: string; pr
         </select>
       </Field>
       <Field label="Código postal fiscal" name="zip" error={errors.zip}>
-        <input {...a11y("zip")} className={inputCls} inputMode="numeric" autoComplete="off" maxLength={5} value={c.zip} onChange={set("zip")} />
+        <input {...a11y("zip")} className={inputCls} inputMode="numeric" autoComplete="postal-code" maxLength={5} value={c.zip} onChange={set("zip")} />
       </Field>
       <Field label="Uso del CFDI" name="cfdiUse" error={errors.cfdiUse}>
         <select {...a11y("cfdiUse")} className={inputCls} value={c.cfdiUse} onChange={set("cfdiUse")}>
