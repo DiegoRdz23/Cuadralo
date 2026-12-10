@@ -101,6 +101,8 @@ export interface HandlePaymentDeps {
   store: PaymentStore;
   /** Mode A with tax data: issue the CFDI (H6). Failures never revert the payment. */
   onPaidWithInvoice?: (saleId: string) => Promise<void>;
+  /** Mode B (H7): create the one-use /factura/[token] link. Failures never revert the payment. */
+  onPaidRestaurant?: (saleId: string) => Promise<unknown>;
   now?: () => Date;
   log?: (msg: string, data: Record<string, unknown>) => void;
 }
@@ -109,7 +111,7 @@ export interface HandlePaymentDeps {
 export async function handlePaymentEvent(
   webhookId: string,
   event: PeyPaymentEvent,
-  { store, onPaidWithInvoice, now = () => new Date(), log = () => {} }: HandlePaymentDeps,
+  { store, onPaidWithInvoice, onPaidRestaurant, now = () => new Date(), log = () => {} }: HandlePaymentDeps,
 ): Promise<{ result: PaymentResult; saleId: string | null }> {
   if (!(await store.claimEvent(webhookId, String(event.type)))) {
     return { result: "DUPLICATE_EVENT", saleId: null };
@@ -146,7 +148,13 @@ export async function handlePaymentEvent(
         log("invoice after payment failed", { saleId, error: e instanceof Error ? e.name : "unknown" });
       }
     }
-    // TODO(H7): RESTAURANT mode creates invoiceRequests/{token} here.
+    if (result === "PAID" && applied.sale.mode === "RESTAURANT" && onPaidRestaurant) {
+      try {
+        await onPaidRestaurant(saleId);
+      } catch (e) {
+        log("invoice request after payment failed", { saleId, error: e instanceof Error ? e.name : "unknown" });
+      }
+    }
     return { result, saleId };
   } catch (e) {
     await store.releaseEvent(webhookId).catch(() => {});
