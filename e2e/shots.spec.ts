@@ -6,6 +6,8 @@ const routes = [
   { name: "login", path: "/login" },
   { name: "panel", path: "/panel" },
   { name: "panel-nueva", path: "/panel/ventas/nueva" },
+  { name: "panel-mesa", path: "/panel/mesa" },
+  { name: "factura-no-existe", path: "/factura/token-falso" },
   { name: "ayuda-codi", path: "/ayuda/codi" },
 ];
 

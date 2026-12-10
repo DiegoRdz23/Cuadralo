@@ -65,7 +65,7 @@ Ambos hacen de todo, pero **cada archivo tiene un solo dueño**. Si necesitas un
 
 **Silvestre**
 - [ ] (silvestre) Terminar y fusionar H7. Si no sale hoy a las 23:59, se recorta y se borra de los entregables (decide Diego).
-- [ ] (silvestre) `silvestre/e2e-smoke`: e2e de rutas públicas (`/cobro/inexistente` y `/factura/token-falso` con mensaje claro), guard del panel (sin sesión → `/login`), `/login` con `ring-ring` sólido; `shots` con todas las pantallas (incluye `/panel/mesa` y `/factura/[token]`).
+- [x] (silvestre) `silvestre/e2e-smoke`: e2e de rutas públicas (`/cobro/inexistente` y `/factura/token-falso` con mensaje claro), guard del panel (sin sesión → `/login`), `/login` con `ring-ring` sólido; `shots` con todas las pantallas (incluye `/panel/mesa` y `/factura/[token]`).
 
 ### Vie 11 · calidad, video y entregables · 🧊 congelar código 18:00
 

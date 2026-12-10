@@ -11,7 +11,7 @@ import { createSaleSchema, fieldErrors } from "@/lib/sales/schema";
 import { cn } from "@/lib/utils";
 
 const inputCls =
-  "h-11 w-full rounded-md border border-input bg-sheet px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-[invalid=true]:border-alert";
+  "h-11 w-full rounded-md border border-input bg-sheet px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring aria-[invalid=true]:border-alert";
 
 function Field({
   label,
