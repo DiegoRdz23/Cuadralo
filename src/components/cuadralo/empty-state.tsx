@@ -19,7 +19,7 @@ export function EmptyState({
       <span className="rounded-md border bg-sheet p-2 text-ink">
         <Icon aria-hidden className="size-5" />
       </span>
-      <h3 className="text-lg font-semibold">{title}</h3>
+      <h2 className="text-lg font-semibold">{title}</h2>
       <p className="max-w-prose text-muted-foreground">{description}</p>
       {action}
     </div>
