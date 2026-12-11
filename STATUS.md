@@ -4,6 +4,14 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-10 21:45 CDMX · cloud · Entregables al día tras PRs 19–24 (rama `claude/project-thread-86dv1f`)
+
+**Quedó:** `docs/entregables/` (descripción, `TESTING.md`, `THIRD_PARTY.md`, guion, checklist) sin marcas de lo que ya funciona en producción (cobro real, webhook, panel en vivo, factura de prueba, validación de RFC, `/ayuda/codi`, Modo B construido). Conteos: descripción 497/500, instrucciones 996/1000. `THIRD_PARTY.md` agrega `jose` y GitHub Actions. Nueva tarea en `TASKS.md`: pulir UI/UX antes de la entrega. Solo documentación.
+
+**Fechas:** Diego confirmó que la entrega se movió al **mar 15 dic, 23:59**. Cambiado en `CLAUDE.md`, `TASKS.md`, `docs/entregables/README.md` y `docs/setup/equipo-git.md`. Congelar código pasa a **lun 14, 18:00** (un día antes, como antes) y la meta de envío a **mar 15, 20:00**. La fecha de resultados (antes 14 dic) queda por confirmar.
+
+**Sigue marcado:** link "Pide tu factura" en `/cobro`, "Verificar pago" contra pey real, botón "Reintentar factura" en el panel, `DEMO_MODE` en Vercel, publicar `firestore.rules`, cobro real de $0.01 el día de la entrega, video, link del repo y la pregunta abierta del código en C# de Silvestre.
+
 ## 2026-12-10 02:30 CDMX · silvestre (con Claude) · H9 accesibilidad adelantada (`silvestre/h9-a11y`, `silvestre/h9-a11y-cobro`)
 
 **Quedó (en PRs, falta fusionar con merge commit)**

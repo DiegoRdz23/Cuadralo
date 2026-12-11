@@ -1,4 +1,4 @@
-# Trabajo en equipo con Git (8–12 dic)
+# Trabajo en equipo con Git (8–15 dic)
 
 Para Diego y Silvestre. Todo en **PowerShell** (Windows). Node 22+.
 
@@ -69,4 +69,4 @@ El `Compare-Object` muestra variables que están en `.env.example` y te faltan e
 
 ## 5. Reparto
 
-El reparto por día, los carriles de archivos y los nombres de rama están en `TASKS.md` → "Reparto 8–12 dic". Resumen: Diego con pey (cobro real, webhook, panel H5, demo, video, entregables); Silvestre con facturación (Facturapi real, UI de factura, Modo B H7), CI, e2e y accesibilidad final.
+El reparto por día, los carriles de archivos y los nombres de rama están en `TASKS.md` → "Reparto v2". Resumen: Diego con pey (cobro real, webhook, panel H5, demo, video, entregables); Silvestre con facturación (Facturapi real, UI de factura, Modo B H7), CI, e2e y accesibilidad final.

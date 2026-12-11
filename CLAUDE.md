@@ -109,7 +109,7 @@ Fuente: https://hackatonmexico.com/reglas
 5. **Rate limits:** sin polling; el estado llega por webhook y el frontend escucha Firestore.
 6. **Demo pública** con link; si hay login, credenciales de prueba.
 7. El nombre no puede incluir "pey" ni "CoDi".
-8. Entrega final: **12 dic 2026, 23:59 CDMX**, sin entregas tardías. (La postulación ya está hecha en pey.build.)
+8. Entrega final: **15 dic 2026, 23:59 CDMX** (se movió del 12 dic), sin entregas tardías. (La postulación ya está hecha en pey.build.)
 
 ---
 
@@ -412,7 +412,7 @@ Ninguna tarea se reporta como terminada sin evidencia:
 | H7 | Modo B | `/panel/mesa`, "Pide tu factura", `/factura/[token]` | cloud | 9 dic |
 | H8 | Key de Diego | Demo en producción cobrando a Banamex (cuando esté ACTIVE) | local + Diego | 9–10 dic |
 | H9 | Pulido y accesibilidad | Crítica de diseño y a11y sin hallazgos altos; `/ayuda/codi` | cloud | 10 dic |
-| H10 | Entregables | README, `TESTING.md`, `THIRD_PARTY.md`, guion y grabación del video | ambos + Diego | 11 dic |
+| H10 | Entregables | README, `TESTING.md`, `THIRD_PARTY.md`, guion y grabación del video | ambos + Diego | 14 dic |
 
 Si H3 o H4 se atoran, **todo lo demás se pausa** hasta destrabarlos: sin ese ciclo no hay proyecto válido.
 
