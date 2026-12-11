@@ -10,7 +10,7 @@ export default function LoginPage() {
   const demo = process.env.DEMO_MODE === "true" ? demoCredentials() : null;
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-6 py-16">
-      <Link href="/" className="self-start rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+      <Link href="/" className="self-start rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
         <Logo />
       </Link>
       <div>
