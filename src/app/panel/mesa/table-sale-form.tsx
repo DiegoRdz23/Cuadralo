@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { clientAuth } from "@/lib/firebase/client";
+import { focusFirstInvalid } from "@/lib/forms/focus-first-invalid";
 import { parseAmount } from "@/lib/sales/amount";
 import { createSaleSchema, fieldErrors } from "@/lib/sales/schema";
 import { cn } from "@/lib/utils";
@@ -23,11 +24,13 @@ export function TableSaleForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
     setFormError(null);
     const payload = { concept: tableConcept(table), amount: parseAmount(amount), mode: "RESTAURANT" as const };
     const parsed = createSaleSchema.safeParse(payload);
     if (!parsed.success) {
       setErrors(fieldErrors(parsed.error));
+      focusFirstInvalid(form);
       return;
     }
     setErrors({});
@@ -41,7 +44,10 @@ export function TableSaleForm() {
       });
       const json = await res.json().catch(() => null);
       if (!res.ok) {
-        if (json?.error?.fields) setErrors(json.error.fields);
+        if (json?.error?.fields) {
+          setErrors(json.error.fields);
+          focusFirstInvalid(form);
+        }
         setFormError(json?.error?.message ?? "No pudimos crear el cobro. Inténtalo de nuevo.");
         setPending(false);
         return;
@@ -99,6 +105,7 @@ export function TableSaleForm() {
             value={amount}
             aria-invalid={!!amountError}
             aria-describedby={amountError ? "amount-error" : undefined}
+            aria-required="true"
             onChange={(e) => setAmount(e.target.value)}
           />
           {amountError ? (

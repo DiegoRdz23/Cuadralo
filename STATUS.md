@@ -4,6 +4,17 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-10 02:30 CDMX · silvestre (con Claude) · H9 accesibilidad adelantada (`silvestre/h9-a11y`, `silvestre/h9-a11y-cobro`)
+
+**Quedó (en PRs, falta fusionar con merge commit)**
+- PR 23 `silvestre/h9-a11y-cobro` (archivos de Diego, desde `main`): `/cobro` anuncia solo el cambio de estado (no la cuenta regresiva), tiene `h1`, QR de 300 px en celulares de 390 px; contraste del texto de "Pago recibido"; anillo de foco sólido en el header del panel; `EmptyState` con `h2`.
+- `silvestre/h9-a11y` (encima de los PRs 20 y 22): foco al primer campo con error en nueva venta, mesa y `/factura`; pistas y errores ligados a cada campo; `aria-required`; contraste en "Factura enviada"; error de `/login` ligado a los campos. Reporte en `docs/design/a11y-review-h9.md`.
+- axe-core: de 1 serio y 3 moderados a 0 en las 9 vistas revisadas.
+
+**Falta**
+- Prueba en celular real (Android e iOS) de `/cobro`, `/factura` y `/ayuda/codi`, sobre producción.
+- Orden de merge: 19 → 20 → 21 → 22 → este PR. El 23 es independiente.
+
 ## 2026-12-10 02:00 CDMX · silvestre (con Claude) · H6 validación + H7 Modo B (PRs 19, 20 y `silvestre/h7-factura`)
 
 **Quedó (en PRs, falta fusionar con merge commit)**

@@ -60,7 +60,7 @@ async function FacturaForToken({ params }: { params: Promise<{ token: string }> 
             <div role="status" className="flex flex-col items-center gap-3 rounded-xl border-2 border-paid bg-paid/10 px-6 py-10 text-center">
               <CircleCheck aria-hidden className="size-14 text-paid-ink" />
               <p className="text-2xl font-bold">Factura enviada</p>
-              <p className="text-muted-foreground">Te la mandamos al correo que escribiste.</p>
+              <p>Te la mandamos al correo que escribiste.</p>
               {state.canDownload ? <InvoiceDownloads token={token} /> : null}
             </div>
           ) : (

@@ -75,7 +75,7 @@ Ambos hacen de todo, pero **cada archivo tiene un solo dueño**. Si necesitas un
 - [ ] (diego) Decidir visibilidad del repo (propuesta: público el 12, tras revisar secretos).
 
 **Silvestre** (desde las 12:00 también dueño de la UI de Diego)
-- [ ] (silvestre) `silvestre/h9-a11y`: crítica de diseño + a11y WCAG 2.1 AA de `/cobro`, `/panel`, formularios, `/panel/mesa` y `/factura` sobre capturas reales (contraste, foco, toque ≥ 44 px, estados no solo por color, QR ≥ 280 px, monto legible en video). Arreglar todo lo alto antes de las 18:00; anotar en `docs/design/a11y-review-h9.md`.
+- [ ] (silvestre) `silvestre/h9-a11y` (adelantado al jue 10: PR 23 para `/cobro` y panel, PR de formularios y `/factura`; falta la prueba en celular): crítica de diseño + a11y WCAG 2.1 AA de `/cobro`, `/panel`, formularios, `/panel/mesa` y `/factura` sobre capturas reales (contraste, foco, toque ≥ 44 px, estados no solo por color, QR ≥ 280 px, monto legible en video). Arreglar todo lo alto antes de las 18:00; anotar en `docs/design/a11y-review-h9.md`.
 - [ ] (silvestre) Prueba en celular (Android e iOS si se puede) de `/cobro`, `/factura` y `/ayuda/codi`; bugs a `STATUS.md`.
 
 ### Sáb 12 · margen y entrega · ⚠️ 23:59

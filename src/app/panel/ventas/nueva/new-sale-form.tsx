@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { clientAuth } from "@/lib/firebase/client";
+import { focusFirstInvalid } from "@/lib/forms/focus-first-invalid";
 import { fiscalErrors } from "@/lib/invoices/validation";
 import { parseAmount } from "@/lib/sales/amount";
 import { cfdiUses, taxSystems } from "@/lib/sales/sat-catalogs";
@@ -39,7 +40,9 @@ function Field({
           {error}
         </p>
       ) : hint ? (
-        <p className="text-sm text-muted-foreground">{hint}</p>
+        <p id={`${name}-hint`} className="text-sm text-muted-foreground">
+          {hint}
+        </p>
       ) : null}
     </div>
   );
@@ -57,10 +60,17 @@ export function NewSaleForm() {
 
   const set = (k: keyof typeof customer) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setCustomer((c) => ({ ...c, [k]: e.target.value }));
-  const a11y = (name: string) => ({ id: name, name, "aria-invalid": !!errors[name], "aria-describedby": errors[name] ? `${name}-error` : undefined });
+  const a11y = (name: string, hint = false) => ({
+    id: name,
+    name,
+    "aria-invalid": !!errors[name],
+    "aria-describedby": errors[name] ? `${name}-error` : hint ? `${name}-hint` : undefined,
+    "aria-required": true,
+  });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
     setFormError(null);
     // Everything in capitals except the email (the schema does the same on the server).
     const upperCustomer = { ...customer, legalName: customer.legalName.toUpperCase(), taxId: customer.taxId.toUpperCase() };
@@ -80,6 +90,7 @@ export function NewSaleForm() {
     }
     if (!parsed.success || Object.keys(errs).length > 0) {
       setErrors(errs);
+      focusFirstInvalid(form);
       return;
     }
     setErrors({});
@@ -93,7 +104,10 @@ export function NewSaleForm() {
       });
       const json = await res.json().catch(() => null);
       if (!res.ok) {
-        if (json?.error?.fields) setErrors(json.error.fields);
+        if (json?.error?.fields) {
+          setErrors(json.error.fields);
+          focusFirstInvalid(form);
+        }
         setFormError(json?.error?.message ?? "No pudimos crear el cobro. Inténtalo de nuevo.");
         setPending(false);
         return;
@@ -110,7 +124,7 @@ export function NewSaleForm() {
       <fieldset className="grid gap-4 sm:grid-cols-[1fr_12rem]">
         <legend className="mb-3 text-lg font-semibold">Venta</legend>
         <Field label="Concepto" name="concept" error={errors.concept} hint={`${concept.length}/40. Tu cliente lo ve en su banco.`}>
-          <input {...a11y("concept")} className={cn(inputCls, "uppercase")} autoCapitalize="characters" maxLength={40} value={concept} onChange={(e) => setConcept(e.target.value)} />
+          <input {...a11y("concept", true)} className={cn(inputCls, "uppercase")} autoCapitalize="characters" maxLength={40} value={concept} onChange={(e) => setConcept(e.target.value)} />
         </Field>
         <Field label="Monto (MXN)" name="amount" error={errors.amount}>
           <input
@@ -133,7 +147,7 @@ export function NewSaleForm() {
         {withInvoice ? (
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="RFC" name="customer.taxId" error={errors["customer.taxId"]} hint="13 caracteres si es persona física, 12 si es empresa.">
-              <input {...a11y("customer.taxId")} className={cn(inputCls, "uppercase")} autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={13} value={customer.taxId} onChange={set("taxId")} />
+              <input {...a11y("customer.taxId", true)} className={cn(inputCls, "uppercase")} autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={13} value={customer.taxId} onChange={set("taxId")} />
             </Field>
             <Field label="Razón social o nombre" name="customer.legalName" error={errors["customer.legalName"]}>
               <input {...a11y("customer.legalName")} className={cn(inputCls, "uppercase")} autoCapitalize="characters" value={customer.legalName} onChange={set("legalName")} />

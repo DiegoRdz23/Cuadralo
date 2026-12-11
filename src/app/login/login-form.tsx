@@ -79,7 +79,14 @@ export function LoginForm({ demo }: { demo: { email: string; password: string } 
       >
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           Correo
-          <input className={inputCls} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input
+            className={inputCls}
+            type="email"
+            autoComplete="email"
+            required
+            aria-invalid={!!error}
+            aria-describedby={error ? "login-error" : undefined}
+            value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           Contraseña
@@ -88,12 +95,14 @@ export function LoginForm({ demo }: { demo: { email: string; password: string } 
             type="password"
             autoComplete="current-password"
             required
+            aria-invalid={!!error}
+            aria-describedby={error ? "login-error" : undefined}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
         {error ? (
-          <p role="alert" className="text-sm font-medium text-alert">
+          <p id="login-error" role="alert" className="text-sm font-medium text-alert">
             {error}
           </p>
         ) : null}
