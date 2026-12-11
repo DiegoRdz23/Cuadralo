@@ -45,7 +45,7 @@ export function QrPanel({
   className?: string;
 }) {
   return (
-    <figure className={cn("grid-paper inline-flex flex-col items-center gap-4 rounded-xl border p-6", className)}>
+    <figure className={cn("grid-paper inline-flex flex-col items-center gap-4 rounded-xl border p-3 sm:p-6", className)}>
       <div className="rounded-lg bg-sheet p-3 shadow-sheet">
         <QrCode value={value} size={size} />
       </div>
