@@ -71,6 +71,8 @@ Ambos hacen de todo, pero **cada archivo tiene un solo dueño**. Si necesitas un
 
 **Diego**
 - [ ] (diego) `diego/h10-entregables`: quitar `[PENDIENTE]` y `‹…›` de `descripcion.md` y `TESTING.md` según lo que sí funcione; `node docs/entregables/count-words.mjs` (≤ 500 / ≤ 1000); copiar `TESTING.md` y `THIRD_PARTY.md` a la raíz; revisar `THIRD_PARTY.md` contra `package.json`.
+  - 10 dic (cloud): borradores actualizados tras los PRs 19–24; quedan marcados "Verificar pago" contra pey real, botón "Reintentar factura", link de factura en `/cobro`, `DEMO_MODE`, repo, video y la pregunta del código en C#. Falta copiar `TESTING.md` y `THIRD_PARTY.md` a la raíz al cerrar.
+- [ ] (sin asignar) **Pulir el UI/UX de la app antes de la entrega**: pasada visual de landing, `/login`, `/panel`, nueva venta, `/panel/mesa`, `/cobro/[id]` y `/factura/[token]` (jerarquía, espaciado, copy, estados vacíos y de carga, celular), sobre capturas reales con `npm run shots` y `design:design-critique`. Respetar los dueños de archivos de arriba.
 - [ ] (diego) Grabar el video (≤ 3 min, meta 2:45): problema → cobro CoDi real → "Pagada" en vivo + factura. Silvestre paga el QR en cámara.
 - [ ] (diego) Decidir visibilidad del repo (propuesta: público el 12, tras revisar secretos).
 
