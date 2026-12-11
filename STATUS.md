@@ -4,6 +4,18 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-10 02:00 CDMX · silvestre (con Claude) · H6 validación + H7 Modo B (PRs 19, 20 y `silvestre/h7-factura`)
+
+**Quedó (en PRs, falta fusionar con merge commit)**
+- PR 19 `silvestre/h6-rfc`: `src/lib/invoices/validation.ts` (RFC física/moral con fecha, régimen ↔ persona, uso CFDI ↔ régimen, CP, sin "S.A. de C.V.") conectado en `/panel/ventas/nueva`.
+- PR 20 `silvestre/h7-mesa`: `/panel/mesa` crea ventas `RESTAURANT` (concepto "MESA n") y abre `/cobro/[id]`.
+- `silvestre/h7-factura`: `onPaidRestaurant` crea `invoiceRequests/{token}` (24 h) y `publicSales.invoiceLinkToken`; `POST /api/invoice-requests/[token]` (+ `/download`); `/factura/[token]`; `<InvoiceRequestLink token />`; regla en `firestore.rules`; tests.
+
+**Falta**
+- Diego: montar `<InvoiceRequestLink token={sale.invoiceLinkToken} />` en `/cobro/[saleId]` cuando `mode === "RESTAURANT"` y está pagada; pasar `onPaidRestaurant` también en "Verificar pago" (`verify.ts` + su route).
+- Diego: publicar `firestore.rules` en la consola de Firebase.
+- Ciclo real de Modo B no probado: mesa $0.01 → pagar → link → RFC → CFDI de prueba al correo.
+
 ## 2026-12-09 · cloud · Reparto v2 (rama `claude/project-thread-7snb6u`)
 
 **Quedó:** `TASKS.md` → "Reparto v2": lo hecho al mar 8 (cobro real, webhook, panel, Verificar pago, facturas de prueba), carriles nuevos por archivo y plan del mar 8 al sáb 12. Diego: factura en el panel, pulido de `/cobro`, H8, entregables y video. Silvestre: validación de RFC, Modo B completo, e2e y pasada final de a11y. PR 17 (CI) fusionado. Solo documentación.

@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { EnvError, peyWebhookEnv } from "@/env";
 import { adminDb } from "@/lib/firebase/admin";
+import { createInvoiceRequestForSale } from "@/lib/invoice-requests";
 import { issueInvoiceForSale } from "@/lib/invoices";
 import { verifyPeyWebhook, WebhookSignatureError } from "@/lib/pey/webhook";
 import { firestorePaymentStore } from "@/lib/sales/firestore-payment-store";
@@ -39,6 +40,8 @@ export async function POST(req: Request) {
       onPaidWithInvoice: async (id) => {
         after(() => issueInvoiceForSale(id));
       },
+      // Modo B (H7): the "Pide tu factura" link must exist when /cobro flips to paid, so it runs before the 2xx.
+      onPaidRestaurant: createInvoiceRequestForSale,
       log: (msg, data) => console.warn(msg, data),
     });
     // No payload, bank or tax data in logs (§8.4).
