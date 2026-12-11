@@ -7,8 +7,8 @@ Borradores de lo que se sube a **pey.build** (sección 10 de https://hackatonmex
 | Qué | Cuándo |
 |---|---|
 | **Cierre de postulación** (nombre, descripción breve, categoría, integrantes). Después la lista de integrantes se congela y solo puede reducirse | **10 dic 2026, 23:59** |
-| **Cierre de entrega**, sin entregas tardías | **12 dic 2026, 23:59** |
-| Resultados | 14 dic 2026 |
+| **Cierre de entrega**, sin entregas tardías (se movió del sáb 12) | **mar 15 dic 2026, 23:59** |
+| Resultados | ‹por confirmar: antes eran el 14 dic, ya no cuadra con la entrega del 15› |
 | Demo, video y repo en línea al menos hasta resultados; se recomienda hasta | 31 ene 2027 |
 
 ## Archivos
@@ -48,7 +48,7 @@ Una entrega sin cualquiera de los elementos obligatorios, o con demo o video que
 - [x] Sin polling: el estado llega por webhook y el navegador escucha Firestore; "Verificar pago" es una consulta manual.
 - [x] El nombre no incluye "pey" ni "CoDi".
 
-## Día de la entrega (12 dic)
+## Día de la entrega (mar 15 dic)
 
 - [ ] Ninguna marca `[PENDIENTE]` ni `‹…›` en los textos.
 - [ ] Conteos dentro del límite (`node docs/entregables/count-words.mjs`).

@@ -4,9 +4,9 @@ Marca con tu nombre antes de empezar: `- [ ] (diego) …` / `- [ ] (silvestre) �
 
 ---
 
-## Reparto v2 · mar 8 (noche) → vie 11 (Diego + Silvestre)
+## Reparto v2 · mar 8 (noche) → mar 15 (Diego + Silvestre)
 
-**Fechas duras (CDMX):** postulación **jue 10, 23:59** · entrega **sáb 12, 23:59**, sin tardías. Congelar código **vie 11, 18:00**; enviar **sáb 12, 20:00**.
+**Fechas duras (CDMX):** postulación **jue 10, 23:59** · entrega **mar 15, 23:59**, sin tardías (se movió del sáb 12). Congelar código **lun 14, 18:00**; enviar **mar 15, 20:00**.
 
 ### Ya quedó (al mar 8, 8 PM)
 - [x] Cobro CoDi real con pey, webhook → "Pagada" en vivo, vencimiento, reabrir QR desde el panel (PRs 10–14, 16).
@@ -67,20 +67,20 @@ Ambos hacen de todo, pero **cada archivo tiene un solo dueño**. Si necesitas un
 - [ ] (silvestre) Terminar y fusionar H7. Si no sale hoy a las 23:59, se recorta y se borra de los entregables (decide Diego).
 - [x] (silvestre) `silvestre/e2e-smoke`: e2e de rutas públicas (`/cobro/inexistente` y `/factura/token-falso` con mensaje claro), guard del panel (sin sesión → `/login`), `/login` con `ring-ring` sólido; `shots` con todas las pantallas (incluye `/panel/mesa` y `/factura/[token]`).
 
-### Vie 11 · calidad, video y entregables · 🧊 congelar código 18:00
+### Vie 11 → lun 14 · calidad, video y entregables · 🧊 congelar código lun 14, 18:00
 
 **Diego**
 - [ ] (diego) `diego/h10-entregables`: quitar `[PENDIENTE]` y `‹…›` de `descripcion.md` y `TESTING.md` según lo que sí funcione; `node docs/entregables/count-words.mjs` (≤ 500 / ≤ 1000); copiar `TESTING.md` y `THIRD_PARTY.md` a la raíz; revisar `THIRD_PARTY.md` contra `package.json`.
   - 10 dic (cloud): borradores actualizados tras los PRs 19–24; quedan marcados "Verificar pago" contra pey real, botón "Reintentar factura", link de factura en `/cobro`, `DEMO_MODE`, repo, video y la pregunta del código en C#. Falta copiar `TESTING.md` y `THIRD_PARTY.md` a la raíz al cerrar.
 - [ ] (sin asignar) **Pulir el UI/UX de la app antes de la entrega**: pasada visual de landing, `/login`, `/panel`, nueva venta, `/panel/mesa`, `/cobro/[id]` y `/factura/[token]` (jerarquía, espaciado, copy, estados vacíos y de carga, celular), sobre capturas reales con `npm run shots` y `design:design-critique`. Respetar los dueños de archivos de arriba.
 - [ ] (diego) Grabar el video (≤ 3 min, meta 2:45): problema → cobro CoDi real → "Pagada" en vivo + factura. Silvestre paga el QR en cámara.
-- [ ] (diego) Decidir visibilidad del repo (propuesta: público el 12, tras revisar secretos).
+- [ ] (diego) Decidir visibilidad del repo (propuesta: público el 15, tras revisar secretos).
 
 **Silvestre** (desde las 12:00 también dueño de la UI de Diego)
-- [ ] (silvestre) `silvestre/h9-a11y` (adelantado al jue 10: PR 23 para `/cobro` y panel, PR de formularios y `/factura`; falta la prueba en celular): crítica de diseño + a11y WCAG 2.1 AA de `/cobro`, `/panel`, formularios, `/panel/mesa` y `/factura` sobre capturas reales (contraste, foco, toque ≥ 44 px, estados no solo por color, QR ≥ 280 px, monto legible en video). Arreglar todo lo alto antes de las 18:00; anotar en `docs/design/a11y-review-h9.md`.
+- [ ] (silvestre) `silvestre/h9-a11y` (adelantado al jue 10: PR 23 para `/cobro` y panel, PR de formularios y `/factura`; falta la prueba en celular): crítica de diseño + a11y WCAG 2.1 AA de `/cobro`, `/panel`, formularios, `/panel/mesa` y `/factura` sobre capturas reales (contraste, foco, toque ≥ 44 px, estados no solo por color, QR ≥ 280 px, monto legible en video). Arreglar todo lo alto antes de congelar (lun 14, 18:00); anotar en `docs/design/a11y-review-h9.md`.
 - [ ] (silvestre) Prueba en celular (Android e iOS si se puede) de `/cobro`, `/factura` y `/ayuda/codi`; bugs a `STATUS.md`.
 
-### Sáb 12 · margen y entrega · ⚠️ 23:59
+### Mar 15 · margen y entrega · ⚠️ 23:59
 
 - [ ] (diego + silvestre) Solo arreglos de bugs.
 - [ ] (diego) En la mañana: cobro real de punta a punta en producción, en incógnito, con el login demo.
@@ -139,4 +139,4 @@ Ambos hacen de todo, pero **cada archivo tiene un solo dueño**. Si necesitas un
 - [ ] (H5, nota de H9) Panel: anunciar solo la fila que cambia (`aria-live` por fila o región aparte), no la lista entera
 
 ### H5, H7, H8, H10
-Ver el reparto 8–12 dic arriba.
+Ver el reparto v2 arriba.
