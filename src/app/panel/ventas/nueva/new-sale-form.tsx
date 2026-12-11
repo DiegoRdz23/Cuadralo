@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { clientAuth } from "@/lib/firebase/client";
+import { fiscalErrors } from "@/lib/invoices/validation";
 import { parseAmount } from "@/lib/sales/amount";
 import { cfdiUses, taxSystems } from "@/lib/sales/sat-catalogs";
 import { createSaleSchema, fieldErrors } from "@/lib/sales/schema";
@@ -70,8 +71,15 @@ export function NewSaleForm() {
       ...(withInvoice ? { customer: upperCustomer } : {}),
     };
     const parsed = createSaleSchema.safeParse(payload);
-    if (!parsed.success) {
-      setErrors(fieldErrors(parsed.error));
+    // Format first (schema), then SAT cross-field rules (RFC type ↔ régimen ↔ uso de CFDI, CP).
+    const errs: Record<string, string> = parsed.success ? {} : fieldErrors(parsed.error);
+    if (withInvoice) {
+      for (const [field, message] of Object.entries(fiscalErrors(upperCustomer))) {
+        errs[`customer.${field}`] ??= message;
+      }
+    }
+    if (!parsed.success || Object.keys(errs).length > 0) {
+      setErrors(errs);
       return;
     }
     setErrors({});
@@ -124,8 +132,8 @@ export function NewSaleForm() {
         </label>
         {withInvoice ? (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="RFC" name="customer.taxId" error={errors["customer.taxId"]}>
-              <input {...a11y("customer.taxId")} className={cn(inputCls, "uppercase")} autoCapitalize="characters" value={customer.taxId} onChange={set("taxId")} />
+            <Field label="RFC" name="customer.taxId" error={errors["customer.taxId"]} hint="13 caracteres si es persona física, 12 si es empresa.">
+              <input {...a11y("customer.taxId")} className={cn(inputCls, "uppercase")} autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={13} value={customer.taxId} onChange={set("taxId")} />
             </Field>
             <Field label="Razón social o nombre" name="customer.legalName" error={errors["customer.legalName"]}>
               <input {...a11y("customer.legalName")} className={cn(inputCls, "uppercase")} autoCapitalize="characters" value={customer.legalName} onChange={set("legalName")} />
