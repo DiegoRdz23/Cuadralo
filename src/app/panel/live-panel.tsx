@@ -1,13 +1,15 @@
 "use client";
 
-import { collection, onSnapshot, orderBy, query, Timestamp, where } from "firebase/firestore";
+import { onSnapshot, type Timestamp } from "firebase/firestore";
 import { CalendarDays, Receipt, TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState } from "@/components/cuadralo/empty-state";
 import { KpiCard } from "@/components/cuadralo/kpi-card";
 import { SaleRow } from "@/components/cuadralo/sale-row";
 import { clientDb } from "@/lib/firebase/client";
+import { useAuthUser } from "@/lib/firebase/use-auth";
 import { saleStatusLabel } from "@/lib/sales/labels";
+import { panelSalesQuery } from "@/lib/sales/panel-query";
 import {
   addDays,
   defaultDay,
@@ -65,10 +67,13 @@ export function LivePanel() {
   const seen = useRef<Map<string, SaleStatus>>(new Map());
   const timers = useRef<number[]>([]);
 
+  // AuthGate only renders the panel once signed in; the uid scopes the query to this account's sales.
+  const uid = useAuthUser()?.uid;
+
   useEffect(() => {
-    // Single-field range on createdAt: Firestore's automatic index covers it, no composite index needed.
-    const since = Timestamp.fromMillis(addDays(startOfDay(Date.now()), -(HISTORY_DAYS - 1)));
-    const q = query(collection(clientDb(), "sales"), where("createdAt", ">=", since), orderBy("createdAt", "desc"));
+    if (!uid) return;
+    const since = addDays(startOfDay(Date.now()), -(HISTORY_DAYS - 1));
+    const q = panelSalesQuery(clientDb(), uid, since);
     const unsub = onSnapshot(
       q,
       (snap) => {
@@ -116,7 +121,7 @@ export function LivePanel() {
       timers.current = [];
       seen.current = new Map();
     };
-  }, []);
+  }, [uid]);
 
   // One tick per second so pending sales flip to "Vencida" without a reload.
   useEffect(() => {
