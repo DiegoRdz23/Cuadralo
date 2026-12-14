@@ -6,7 +6,7 @@ Una entrada por sesión, la más reciente arriba.
 
 ## 2026-12-14 CDMX (madrugada) · cloud · Pulido visual (rama `diego/pulido-ui`)
 
-**Quedó (en PR, sin fusionar; sale de `diego/historial-por-dia`, fusionar después del PR 27)**
+**Quedó (en PR 28, sin fusionar; el PR 27 ya entró a main y esta rama ya lo incluye)**
 - Logo: cuadro de tinta relleno con palomita verde (`LogoMark`), wordmark más apretado. Mismo dibujo en `icon.svg`, `favicon.ico` (16/32/48) y `apple-icon.png`. Se quitaron los SVG de plantilla de `public/`.
 - `/cobro`: al pagar, la tarjeta entra como sello, la palomita se dibuja y el pill crece un poco (≤ 600 ms en total). Vencido y monto distinto llevan ícono. Carga con el logo que respira.
 - Panel: la fila que cambia a Pagada lleva una regla verde a la izquierda y el pill crece; transiciones en la navegación. "Cargando tu panel…" con el mismo indicador.
