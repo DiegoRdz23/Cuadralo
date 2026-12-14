@@ -22,7 +22,7 @@ export default function Home() {
   return (
     <div className="flex flex-1 flex-col">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5">
-        <Logo />
+        <Logo tagline />
         <Button asChild variant="ghost">
           <Link href="/panel">Entrar al panel</Link>
         </Button>

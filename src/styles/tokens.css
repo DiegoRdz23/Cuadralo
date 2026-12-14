@@ -18,6 +18,17 @@
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
   --c-ink-hover: #1c4952; /* primary hover: lighter ink instead of a translucent one */
 
+  /* Logo colors (from the official mark): wordmark navy and the cyan of the check frame. */
+  --c-brand-navy: #163359;
+  --c-brand-cyan: #03b1d4;
+
+  /* Soft relief: raised controls sink when pressed; wells hold segmented choices. */
+  --c-well: #eaf0ec; /* muted-foreground text still passes 4.5:1 on it */
+  --shadow-raise: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 0 rgb(18 52 59 / 0.22), 0 4px 10px -4px rgb(18 52 59 / 0.35);
+  --shadow-raise-soft: 0 1px 0 rgb(18 52 59 / 0.1), 0 3px 8px -4px rgb(18 52 59 / 0.28);
+  --shadow-press: inset 0 2px 4px rgb(18 52 59 / 0.28);
+  --shadow-well: inset 0 1px 3px rgb(18 52 59 / 0.14), inset 0 -1px 0 rgb(255 255 255 / 0.7);
+
   /* shadcn/ui semantic tokens mapped onto the brand palette */
   --radius: 0.625rem;
   --background: var(--c-paper);

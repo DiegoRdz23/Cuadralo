@@ -4,7 +4,7 @@ Tokens en `src/styles/tokens.css` (mapeados a Tailwind en `globals.css`: `bg-ink
 
 | Componente | Archivo | Variantes / estados | Notas |
 |---|---|---|---|
-| `Button` | `ui/button.tsx` | `default` (tinta), `outline` (hoja blanca), `secondary`, `ghost`, `link`, `destructive`; tamaños `sm`, `default` (44 px), `lg`, `icon`; `pending` (spinner + `aria-busy`) | shadcn. Altura ≥ 44 px salvo `sm`. Se hunde 1 px al presionar |
+| `Button` | `ui/button.tsx` | `default` (tinta), `outline` (hoja blanca), `secondary`, `ghost`, `link`, `destructive`; tamaños `sm`, `default` (44 px), `lg`, `icon`; `pending` (spinner + `aria-busy`) | shadcn. Altura ≥ 44 px salvo `sm`. Con relieve: sombra suave (`--shadow-raise`) que al presionar se vuelve hundida (`--shadow-press`) y baja 1 px |
 | `inputClass` | `ui/field.ts` | normal, hover, foco, `aria-invalid`, deshabilitado | Un solo estilo para campos y selects de todos los formularios |
 | `Card` | `ui/card.tsx` | — | Borde `grid`, sin sombra |
 | `Money` | `cuadralo/money.tsx` | `sm`, `md`, `lg`, `xl` (monto de `/cobro`) | `Intl.NumberFormat('es-MX', MXN)`; pesos, no centavos |
@@ -12,9 +12,12 @@ Tokens en `src/styles/tokens.css` (mapeados a Tailwind en `globals.css`: `bg-ink
 | `InvoiceStatusPill` | `cuadralo/status-pill.tsx` | Sin factura, Factura pendiente, Factura enviada, Factura con error | Más discreto que el de pago |
 | `QrCode` / `QrPanel` | `cuadralo/qr-panel.tsx` | `size` (default 300) | SVG generado en servidor desde `qrString`; nunca la imagen de pey |
 | `EmptyState` | `cuadralo/empty-state.tsx` | con o sin `action` | Fondo cuadriculado |
+| Selector de días | `panel/live-panel.tsx` | elegido, normal | Grupo segmentado: los días van en un hueco hundido (`--c-well`); el elegido sube con sombra y lleva palomita |
 | `KpiCard` | `cuadralo/kpi-card.tsx` | `paid`, `pending`, `expired` | Regla izquierda del color del estado |
 | `SaleRow` | `cuadralo/sale-row.tsx` | `highlight` | Container query: apilada en contenedores angostos, 4 columnas desde `@xl` |
-| `Logo` / `LogoMark` | `cuadralo/logo.tsx` | — | Cuadro de tinta relleno con palomita verde. Misma geometría que `src/app/icon.svg`, `favicon.ico` y `apple-icon.png` |
+| `Logo` / `LogoMark` | `cuadralo/logo.tsx` | `tagline` ("Que no te metan goles", en inicio y login) | Logo oficial del equipo: cuadros encimados con palomita, recortado a PNG transparente (`cuadralo-mark.png`). Wordmark en mayúsculas azul marino (`--c-brand-navy`). De ese mismo PNG salen `icon.png`, `favicon.ico` y `apple-icon.png` |
+| `Switch` | `ui/switch.tsx` | encendido, apagado, foco, deshabilitado | Checkbox nativo con `role="switch"`: riel hundido y perilla con relieve; encendido en verde pagado. Facturar en nueva venta |
+| `CountdownRing` | `cuadralo/countdown-ring.tsx` | normal, último 15 % en ámbar | Anillo junto a "Vence en" en `/cobro`, se vacía con los 15 min del cobro. Decorativo (`aria-hidden`) |
 | `PaidMark` | `cuadralo/paid-mark.tsx` | — | Círculo verde con palomita que se dibuja sola en `/cobro` al pagar |
 | `LoadingState` | `cuadralo/loading-state.tsx` | — | Logo que respira suave + texto; `role="status"` |
 | `LedgerPreview` | `cuadralo/ledger-preview.tsx` | — | Solo landing: ilustración con un único cambio Pendiente → Pagada |

@@ -1,7 +1,7 @@
 "use client";
 
 import { onSnapshot, type Timestamp } from "firebase/firestore";
-import { CalendarDays, Receipt, TriangleAlert } from "lucide-react";
+import { CalendarDays, Check, Receipt, TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState } from "@/components/cuadralo/empty-state";
 import { KpiCard } from "@/components/cuadralo/kpi-card";
@@ -184,7 +184,8 @@ export function LivePanel() {
 
       {pickerDays.length > 1 ? (
         <nav aria-label={`Días con ventas (últimos ${HISTORY_DAYS} días)`} className="-mx-1 overflow-x-auto px-1 pb-1">
-          <ul className="flex gap-2">
+          {/* Segmented group: the days sit in a sunken well; the chosen one is raised and checked. */}
+          <ul className="flex w-max gap-1 rounded-xl bg-[var(--c-well)] p-1 shadow-[var(--shadow-well)]">
             {pickerDays.map((d) => {
               const active = d.day === selectedDay;
               const alertCount =
@@ -198,20 +199,24 @@ export function LivePanel() {
                     aria-pressed={active}
                     onClick={() => setPickedDay(d.day)}
                     className={cn(
-                      "flex min-h-11 min-w-28 flex-col items-start rounded-lg border px-3 py-2 text-left outline-none transition-colors",
-                      "focus-visible:ring-[3px] focus-visible:ring-ring motion-reduce:transition-none",
-                      active ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted/60",
+                      "flex min-h-11 min-w-28 flex-col items-start rounded-lg px-3 py-2 text-left outline-none",
+                      "transition-[background-color,color] duration-150 motion-reduce:transition-none",
+                      "focus-visible:ring-[3px] focus-visible:ring-ring",
+                      active ? "bg-sheet text-ink shadow-[var(--shadow-raise-soft)]" : "text-ink hover:bg-sheet/60",
                     )}
                   >
-                    <span className="text-sm font-semibold">{shortDayLabel(d.day, today)}</span>
-                    <span className={cn("text-sm", active ? "text-primary-foreground/85" : "text-muted-foreground")}>
+                    <span className="flex items-center gap-1 text-sm font-semibold">
+                      {active ? <Check aria-hidden className="cq-pop size-3.5 text-paid-ink" strokeWidth={3} /> : null}
+                      {shortDayLabel(d.day, today)}
+                    </span>
+                    <span className="text-sm text-muted-foreground">
                       {d.summary.total === 0 ? "Sin ventas" : `${formatMXN(d.summary.paid.amount)} cobrado`}
                     </span>
                     {alertCount > 0 ? (
                       <span
                         className={cn(
                           "mt-0.5 inline-flex items-center gap-1 text-xs font-semibold",
-                          active ? "text-primary-foreground" : "text-alert",
+                          "text-alert",
                         )}
                       >
                         <TriangleAlert aria-hidden className="size-3.5" />

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { inputClass } from "@/components/ui/field";
 import { clientAuth } from "@/lib/firebase/client";
 import { focusFirstInvalid } from "@/lib/forms/focus-first-invalid";
@@ -141,7 +142,7 @@ export function NewSaleForm() {
       <fieldset className="flex flex-col gap-4">
         <legend className="mb-3 text-lg font-semibold">Factura</legend>
         <label className="flex min-h-11 items-center gap-3 text-base">
-          <input type="checkbox" className="size-5 accent-[var(--c-ink)]" checked={withInvoice} onChange={(e) => setWithInvoice(e.target.checked)} />
+          <Switch checked={withInvoice} onChange={(e) => setWithInvoice(e.target.checked)} />
           Facturar al cliente en cuanto pague
         </label>
         {withInvoice ? (
