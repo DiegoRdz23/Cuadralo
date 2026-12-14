@@ -4,6 +4,13 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-14 CDMX (madrugada) · cloud · Reenviar sin acción en el ejemplo (rama `diego/reenviar-demo`)
+
+**Quedó (en PR, sin fusionar)**
+- En el ejemplo de la página principal, el botón "Reenviar" que agregó el PR 33 se puede presionar pero no hace nada, igual que PDF y XML. El "Reenviar" real del panel no cambia, ni cómo se ven las filas.
+
+---
+
 ## 2026-12-14 CDMX (madrugada) · silvestre (con Claude) · Reenviar factura (rama `silvestre/reenviar-factura`)
 
 **Quedó (en rama, sin PR)**
