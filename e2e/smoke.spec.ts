@@ -103,3 +103,9 @@ test("sign-up checks the form before creating the account", async ({ page }) => 
   await expect(page.getByText("Las contraseñas no coinciden.")).toBeVisible();
   await expect(page.getByLabel("Confirma tu contraseña")).toBeFocused();
 });
+
+test("GET /api/me requires a session", async ({ request }) => {
+  const res = await request.get("/api/me");
+  expect(res.status()).toBe(401);
+  expect((await res.json()).error.code).toBe("UNAUTHORIZED");
+});
