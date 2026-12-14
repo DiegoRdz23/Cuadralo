@@ -12,13 +12,16 @@ import { saleStatusLabel } from "@/lib/sales/labels";
 import { panelSalesQuery } from "@/lib/sales/panel-query";
 import {
   addDays,
-  defaultDay,
-  digestDays,
-  HISTORY_DAYS,
-  startOfDay,
+  addPeriods,
+  defaultPeriod,
+  digestPeriods,
+  HISTORY_PERIODS,
+  panelHistoryStart,
+  periodStart,
   summarizeSales,
-  type DayDigest,
   type PanelSale,
+  type PeriodDigest,
+  type PeriodUnit,
 } from "@/lib/sales/summary";
 import { cn, formatMXN } from "@/lib/utils";
 import { effectiveSaleStatus, type InvoiceStatus, type SaleStatus } from "@/lib/sales/types";
@@ -40,28 +43,84 @@ const HIGHLIGHT_MS = 2500;
 const timeFmt = new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit" });
 const shortDayFmt = new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short" });
 const longDayFmt = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long" });
+const dayMonthFmt = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short" });
+const shortMonthFmt = new Intl.DateTimeFormat("es-MX", { month: "short", year: "numeric" });
+const longMonthFmt = new Intl.DateTimeFormat("es-MX", { month: "long", year: "numeric" });
 
-/** "Hoy", "Ayer" or a short date, for the day picker. */
-function shortDayLabel(day: number, today: number): string {
-  if (day === today) return "Hoy";
-  if (day === addDays(today, -1)) return "Ayer";
-  return shortDayFmt.format(day);
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+const UNITS: { unit: PeriodUnit; label: string }[] = [
+  { unit: "day", label: "Día" },
+  { unit: "week", label: "Semana" },
+  { unit: "month", label: "Mes" },
+];
+
+/** Words that change with the unit: "Hoy" / "Esta semana" / "Este mes", and so on. */
+const UNIT_TEXT: Record<
+  PeriodUnit,
+  { current: string; previous: string; pickerLabel: string; emptyCurrent: string; emptyPast: string; fallback: string }
+> = {
+  day: {
+    current: "Hoy",
+    previous: "Ayer",
+    pickerLabel: `Días con ventas (últimos ${HISTORY_PERIODS.day} días)`,
+    emptyCurrent: "Aún no hay ventas hoy",
+    emptyPast: "Este día no tuvo ventas",
+    fallback:
+      "Hoy aún no hay ventas, así que te mostramos el último día con ventas. Cuando registres una, el panel cambia a hoy.",
+  },
+  week: {
+    current: "Esta semana",
+    previous: "Semana pasada",
+    pickerLabel: `Semanas con ventas (últimas ${HISTORY_PERIODS.week} semanas)`,
+    emptyCurrent: "Aún no hay ventas esta semana",
+    emptyPast: "Esta semana no tuvo ventas",
+    fallback:
+      "Esta semana aún no hay ventas, así que te mostramos la última semana con ventas. Cuando registres una, el panel cambia a esta semana.",
+  },
+  month: {
+    current: "Este mes",
+    previous: "Mes pasado",
+    pickerLabel: `Meses con ventas (últimos ${HISTORY_PERIODS.month} meses)`,
+    emptyCurrent: "Aún no hay ventas este mes",
+    emptyPast: "Este mes no tuvo ventas",
+    fallback:
+      "Este mes aún no hay ventas, así que te mostramos el último mes con ventas. Cuando registres una, el panel cambia a este mes.",
+  },
+};
+
+/** "7 dic – 13 dic" for the week that starts at `start`. */
+function weekRange(start: number): string {
+  return `${dayMonthFmt.format(start)} – ${dayMonthFmt.format(addDays(start, 6))}`;
 }
 
-/** Heading for the selected day: "Hoy, domingo 13 de diciembre". */
-function longDayLabel(day: number, today: number): string {
-  const date = longDayFmt.format(day);
-  if (day === today) return `Hoy, ${date}`;
-  if (day === addDays(today, -1)) return `Ayer, ${date}`;
-  return date.charAt(0).toUpperCase() + date.slice(1);
+/** Picker label: "Hoy", "Semana pasada", "7 dic – 13 dic", "nov 2026"… */
+function shortPeriodLabel(unit: PeriodUnit, start: number, current: number): string {
+  const t = UNIT_TEXT[unit];
+  if (start === current) return t.current;
+  if (start === addPeriods(current, -1, unit)) return t.previous;
+  if (unit === "week") return weekRange(start);
+  if (unit === "month") return shortMonthFmt.format(start);
+  return shortDayFmt.format(start);
 }
 
-/** Seller ledger by day (last HISTORY_DAYS days). Listens to Firestore; never polls pey. */
+/** Heading: "Hoy, domingo 13 de diciembre", "Esta semana, 14 dic – 20 dic", "Este mes, diciembre de 2026". */
+function longPeriodLabel(unit: PeriodUnit, start: number, current: number): string {
+  const date =
+    unit === "week" ? weekRange(start) : unit === "month" ? longMonthFmt.format(start) : longDayFmt.format(start);
+  const t = UNIT_TEXT[unit];
+  if (start === current) return `${t.current}, ${date}`;
+  if (start === addPeriods(current, -1, unit)) return `${t.previous}, ${date}`;
+  return unit === "week" ? `Semana del ${date}` : capitalize(date);
+}
+
+/** Seller ledger by day, week or month. Listens to Firestore; never polls pey. */
 export function LivePanel() {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [now, setNow] = useState<number | null>(null);
-  /** Day the seller picked; null follows the default (today, or the latest day with sales). */
-  const [pickedDay, setPickedDay] = useState<number | null>(null);
+  const [unit, setUnit] = useState<PeriodUnit>("day");
+  /** Period the seller picked; null follows the default (the current one, or the latest with sales). */
+  const [picked, setPicked] = useState<number | null>(null);
   const [highlighted, setHighlighted] = useState<ReadonlySet<string>>(new Set());
   const [announcement, setAnnouncement] = useState("");
   const seen = useRef<Map<string, SaleStatus>>(new Map());
@@ -72,7 +131,8 @@ export function LivePanel() {
 
   useEffect(() => {
     if (!uid) return;
-    const since = addDays(startOfDay(Date.now()), -(HISTORY_DAYS - 1));
+    // Same query shape as before (only the start moves), so the existing createdBy+createdAt index covers it.
+    const since = panelHistoryStart(Date.now());
     const q = panelSalesQuery(clientDb(), uid, since);
     const unsub = onSnapshot(
       q,
@@ -134,17 +194,20 @@ export function LivePanel() {
   }, []);
 
   const sales = state.kind === "ready" ? state.sales : null;
-  const today = now === null ? null : startOfDay(now);
-  const days = useMemo(() => (sales && now !== null ? digestDays(sales, now) : null), [sales, now]);
+  const current = now === null ? null : periodStart(now, unit);
+  const periods = useMemo(
+    () => (sales && now !== null ? digestPeriods(sales, now, unit) : null),
+    [sales, now, unit],
+  );
 
-  if (state.kind === "loading" || (state.kind === "ready" && (today === null || !days))) {
+  if (state.kind === "loading" || (state.kind === "ready" && (current === null || !periods))) {
     return (
       <p role="status" className="py-12 text-center text-muted-foreground">
         Cargando ventas…
       </p>
     );
   }
-  if (state.kind === "error" || !sales || !days || today === null || now === null) {
+  if (state.kind === "error" || !sales || !periods || current === null || now === null) {
     return (
       <p role="alert" className="rounded-lg border border-alert bg-sheet px-4 py-6 text-center">
         No pudimos cargar tus ventas. Revisa tu conexión y recarga la página.
@@ -152,25 +215,26 @@ export function LivePanel() {
     );
   }
 
-  const autoDay = defaultDay(
-    days.map((d) => d.day),
-    today,
+  const text = UNIT_TEXT[unit];
+  const autoPeriod = defaultPeriod(
+    periods.map((p) => p.start),
+    current,
   );
-  // A picked day can fall out of the window at midnight; fall back to the default then.
-  const selectedDay =
-    pickedDay !== null && (pickedDay === today || days.some((d) => d.day === pickedDay)) ? pickedDay : autoDay;
-  const selected: DayDigest = days.find((d) => d.day === selectedDay) ?? {
-    day: selectedDay,
+  // A picked period can fall out of the window when the day changes; fall back to the default then.
+  const selectedStart =
+    picked !== null && (picked === current || periods.some((p) => p.start === picked)) ? picked : autoPeriod;
+  const selected: PeriodDigest = periods.find((p) => p.start === selectedStart) ?? {
+    start: selectedStart,
     sales: [],
     summary: summarizeSales([], now),
   };
-  // Picker: today always first (so the seller can come back to it), then every day with sales.
-  const pickerDays: DayDigest[] = days.some((d) => d.day === today)
-    ? days
-    : [{ day: today, sales: [], summary: summarizeSales([], now) }, ...days];
-  const showingFallback = pickedDay === null && selectedDay !== today;
-  const isToday = selectedDay === today;
-  const dayName = longDayLabel(selectedDay, today);
+  // Picker: the current period always first (so the seller can come back to it), then every one with sales.
+  const pickerPeriods: PeriodDigest[] = periods.some((p) => p.start === current)
+    ? periods
+    : [{ start: current, sales: [], summary: summarizeSales([], now) }, ...periods];
+  const showingFallback = picked === null && selectedStart !== current;
+  const isCurrent = selectedStart === current;
+  const periodName = longPeriodLabel(unit, selectedStart, current);
   const summary = selected.summary;
 
   const { alerts } = summary;
@@ -182,69 +246,92 @@ export function LivePanel() {
         {announcement}
       </p>
 
-      {pickerDays.length > 1 ? (
-        <nav aria-label={`Días con ventas (últimos ${HISTORY_DAYS} días)`} className="-mx-1 overflow-x-auto px-1 pb-1">
-          {/* Segmented group: the days sit in a sunken well; the chosen one is raised and checked. */}
-          <ul className="flex w-max gap-1 rounded-xl bg-[var(--c-well)] p-1 shadow-[var(--shadow-well)]">
-            {pickerDays.map((d) => {
-              const active = d.day === selectedDay;
-              const alertCount =
-                d.summary.alerts.mismatch.length +
-                d.summary.alerts.extraPayments.length +
-                d.summary.alerts.invoiceFailed.length;
-              return (
-                <li key={d.day} className="shrink-0">
-                  <button
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setPickedDay(d.day)}
-                    className={cn(
-                      "flex min-h-11 min-w-28 flex-col items-start rounded-lg px-3 py-2 text-left outline-none",
-                      "transition-[background-color,color] duration-150 motion-reduce:transition-none",
-                      "focus-visible:ring-[3px] focus-visible:ring-ring",
-                      active ? "bg-sheet text-ink shadow-[var(--shadow-raise-soft)]" : "text-ink hover:bg-sheet/60",
-                    )}
-                  >
-                    <span className="flex items-center gap-1 text-sm font-semibold">
-                      {active ? <Check aria-hidden className="cq-pop size-3.5 text-paid-ink" strokeWidth={3} /> : null}
-                      {shortDayLabel(d.day, today)}
-                    </span>
-                    <span className="text-sm text-muted-foreground">
-                      {d.summary.total === 0 ? "Sin ventas" : `${formatMXN(d.summary.paid.amount)} cobrado`}
-                    </span>
-                    {alertCount > 0 ? (
-                      <span
-                        className={cn(
-                          "mt-0.5 inline-flex items-center gap-1 text-xs font-semibold",
-                          "text-alert",
-                        )}
-                      >
-                        <TriangleAlert aria-hidden className="size-3.5" />
-                        {alertCount === 1 ? "1 alerta" : `${alertCount} alertas`}
+      <div className="flex flex-col gap-3">
+        {/* Unit switch: same sunken well and raised choice as the period picker. */}
+        <div
+          role="group"
+          aria-label="Ver ventas por"
+          className="flex w-max gap-1 rounded-xl bg-[var(--c-well)] p-1 shadow-[var(--shadow-well)]"
+        >
+          {UNITS.map((u) => {
+            const active = u.unit === unit;
+            return (
+              <button
+                key={u.unit}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setUnit(u.unit);
+                  setPicked(null);
+                }}
+                className={cn(
+                  "flex min-h-11 min-w-20 items-center justify-center gap-1 rounded-lg px-4 text-sm font-semibold outline-none",
+                  "transition-[background-color,color] duration-150 motion-reduce:transition-none",
+                  "focus-visible:ring-[3px] focus-visible:ring-ring",
+                  active ? "bg-sheet text-ink shadow-[var(--shadow-raise-soft)]" : "text-ink hover:bg-sheet/60",
+                )}
+              >
+                {active ? <Check aria-hidden className="cq-pop size-3.5 text-paid-ink" strokeWidth={3} /> : null}
+                {u.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {pickerPeriods.length > 1 ? (
+          <nav aria-label={text.pickerLabel} className="-mx-1 overflow-x-auto px-1 pb-1">
+            {/* Segmented group: the periods sit in a sunken well; the chosen one is raised and checked. */}
+            <ul className="flex w-max gap-1 rounded-xl bg-[var(--c-well)] p-1 shadow-[var(--shadow-well)]">
+              {pickerPeriods.map((p) => {
+                const active = p.start === selectedStart;
+                const alertCount =
+                  p.summary.alerts.mismatch.length +
+                  p.summary.alerts.extraPayments.length +
+                  p.summary.alerts.invoiceFailed.length;
+                return (
+                  <li key={p.start} className="shrink-0">
+                    <button
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setPicked(p.start)}
+                      className={cn(
+                        "flex min-h-11 min-w-28 flex-col items-start rounded-lg px-3 py-2 text-left outline-none",
+                        "transition-[background-color,color] duration-150 motion-reduce:transition-none",
+                        "focus-visible:ring-[3px] focus-visible:ring-ring",
+                        active ? "bg-sheet text-ink shadow-[var(--shadow-raise-soft)]" : "text-ink hover:bg-sheet/60",
+                      )}
+                    >
+                      <span className="flex items-center gap-1 text-sm font-semibold whitespace-nowrap">
+                        {active ? <Check aria-hidden className="cq-pop size-3.5 text-paid-ink" strokeWidth={3} /> : null}
+                        {shortPeriodLabel(unit, p.start, current)}
                       </span>
-                    ) : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      ) : null}
+                      <span className="text-sm text-muted-foreground">
+                        {p.summary.total === 0 ? "Sin ventas" : `${formatMXN(p.summary.paid.amount)} cobrado`}
+                      </span>
+                      {alertCount > 0 ? (
+                        <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-alert">
+                          <TriangleAlert aria-hidden className="size-3.5" />
+                          {alertCount === 1 ? "1 alerta" : `${alertCount} alertas`}
+                        </span>
+                      ) : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        ) : null}
+      </div>
 
       <div className="flex flex-col gap-1">
         <h2 className="flex items-center gap-2 text-xl font-semibold">
           <CalendarDays aria-hidden className="size-5 text-muted-foreground" />
-          {dayName}
+          {periodName}
         </h2>
-        {showingFallback ? (
-          <p className="text-sm text-muted-foreground">
-            Hoy aún no hay ventas, así que te mostramos el último día con ventas. Cuando registres una, el panel
-            cambia a hoy.
-          </p>
-        ) : null}
+        {showingFallback ? <p className="text-sm text-muted-foreground">{text.fallback}</p> : null}
       </div>
 
-      <section aria-label={`Resumen: ${dayName}`} className="flex flex-col gap-3">
+      <section aria-label={`Resumen: ${periodName}`} className="flex flex-col gap-3">
         <div className="grid gap-3 sm:grid-cols-3">
           <KpiCard label="Cobrado" amount={summary.paid.amount} count={summary.paid.count} tone="paid" />
           <KpiCard label="Pendiente" amount={summary.pending.amount} count={summary.pending.count} tone="pending" />
@@ -287,15 +374,15 @@ export function LivePanel() {
       {selected.sales.length === 0 ? (
         <EmptyState
           icon={Receipt}
-          title={isToday ? "Aún no hay ventas hoy" : "Este día no tuvo ventas"}
+          title={isCurrent ? text.emptyCurrent : text.emptyPast}
           description={
-            isToday
+            isCurrent
               ? "Registra una venta para generar su cobro CoDi. Cuando tu cliente pague, aparecerá aquí como pagada."
-              : "Elige otro día para ver sus ventas."
+              : "Elige otro periodo para ver sus ventas."
           }
         />
       ) : (
-        <section aria-label={`Ventas: ${dayName}`} className="@container overflow-hidden rounded-2xl bg-card shadow-sheet">
+        <section aria-label={`Ventas: ${periodName}`} className="@container overflow-hidden rounded-2xl bg-card shadow-sheet">
           <ul>
             {selected.sales.map((s) => {
               const status = effectiveSaleStatus(s.status, s.expiresAt, now);
@@ -311,7 +398,11 @@ export function LivePanel() {
                     status,
                     invoice: s.invoice,
                     invoiceEmailError: s.invoiceEmailError,
-                    time: timeFmt.format(s.createdAt),
+                    // A week or month spans several days, so its rows also say which day.
+                    time:
+                      unit === "day"
+                        ? timeFmt.format(s.createdAt)
+                        : `${shortDayFmt.format(s.createdAt)}, ${timeFmt.format(s.createdAt)}`,
                     href: `/cobro/${s.id}`,
                     // Only while the QR can still be paid: an expired QR needs a new charge.
                     verifiable: status === "PENDING",

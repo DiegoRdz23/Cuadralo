@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { addDays, defaultDay, digestDays, summarizeSales, startOfDay, type PanelSale } from "@/lib/sales/summary";
+import {
+  addDays,
+  addPeriods,
+  defaultPeriod,
+  digestPeriods,
+  historyStart,
+  panelHistoryStart,
+  periodStart,
+  startOfDay,
+  startOfMonth,
+  startOfWeek,
+  summarizeSales,
+  type PanelSale,
+} from "@/lib/sales/summary";
 
 const NOW = Date.parse("2026-12-08T18:00:00Z");
 
@@ -85,13 +98,45 @@ describe("addDays", () => {
   });
 });
 
-describe("digestDays", () => {
+describe("periodStart and addPeriods", () => {
+  it("starts weeks on Monday at local midnight", () => {
+    const w = startOfWeek(NOW);
+    const d = new Date(w);
+    expect(d.getDay()).toBe(1);
+    expect([d.getHours(), d.getMinutes()]).toEqual([0, 0]);
+    expect(w).toBeLessThanOrEqual(NOW);
+    expect(NOW - w).toBeLessThan(7 * 86_400_000);
+    // A Sunday belongs to the week that started six days before.
+    const sunday = addDays(w, 6) + 12 * 3_600_000;
+    expect(startOfWeek(sunday)).toBe(w);
+    expect(startOfWeek(addDays(w, 7))).toBe(addDays(w, 7));
+  });
+
+  it("starts months on the 1st at local midnight and steps across years", () => {
+    const m = startOfMonth(NOW);
+    expect(new Date(m).getDate()).toBe(1);
+    expect(periodStart(NOW, "month")).toBe(m);
+    const jan = addPeriods(m, 1, "month");
+    expect([new Date(jan).getMonth(), new Date(jan).getDate()]).toEqual([(new Date(m).getMonth() + 1) % 12, 1]);
+    expect(addPeriods(addPeriods(m, -2, "month"), 2, "month")).toBe(m);
+  });
+
+  it("loads enough history for every unit", () => {
+    const since = panelHistoryStart(NOW);
+    expect(since).toBeLessThanOrEqual(historyStart(NOW, "day"));
+    expect(since).toBeLessThanOrEqual(historyStart(NOW, "week"));
+    expect(since).toBeLessThanOrEqual(historyStart(NOW, "month"));
+    expect(historyStart(NOW, "week")).toBe(addDays(startOfWeek(NOW), -28));
+  });
+});
+
+describe("digestPeriods", () => {
   const today = startOfDay(NOW);
   const yesterday = addDays(today, -1);
   const lastWeek = addDays(today, -6);
 
   it("groups by local day, newest day first, sales newest first, with each day's summary", () => {
-    const r = digestDays(
+    const r = digestPeriods(
       [
         sale({ id: "y1", createdAt: yesterday + 10 * 3_600_000, status: "PAID", amount: 10, expiresAt: yesterday + 11 * 3_600_000 }),
         sale({ id: "t1", createdAt: today + 60_000, amount: 5 }),
@@ -99,8 +144,9 @@ describe("digestDays", () => {
         sale({ id: "w1", createdAt: lastWeek + 3_600_000, status: "AMOUNT_MISMATCH" }),
       ],
       NOW,
+      "day",
     );
-    expect(r.map((d) => d.day)).toEqual([today, yesterday, lastWeek]);
+    expect(r.map((d) => d.start)).toEqual([today, yesterday, lastWeek]);
     expect(r[1].sales.map((s) => s.id)).toEqual(["y2", "y1"]);
     expect(r[1].summary.paid).toEqual({ amount: 10, count: 1 });
     // A pending sale from yesterday whose QR already expired counts as expired.
@@ -108,25 +154,57 @@ describe("digestDays", () => {
     expect(r[2].summary.alerts.mismatch.map((s) => s.id)).toEqual(["w1"]);
   });
 
+  it("adds up a whole week and a whole month", () => {
+    const week = startOfWeek(NOW);
+    const month = startOfMonth(NOW);
+    const prevWeek = addPeriods(week, -1, "week");
+    const prevMonth = addPeriods(month, -1, "month");
+    const sales = [
+      sale({ id: "a", createdAt: week + 3_600_000, status: "PAID", amount: 100, invoice: "ISSUED" }),
+      sale({ id: "b", createdAt: week + 2 * 3_600_000, status: "PAID", amount: 50.5 }),
+      sale({ id: "c", createdAt: prevWeek + 3_600_000, status: "PAID", amount: 20, invoice: "FAILED" }),
+      sale({ id: "d", createdAt: prevMonth + 3_600_000, status: "PAID", amount: 7 }),
+    ];
+    const weeks = digestPeriods(sales, NOW, "week");
+    expect(weeks[0].start).toBe(week);
+    expect(weeks[0].summary.paid).toEqual({ amount: 150.5, count: 2 });
+    expect(weeks[0].summary.invoices.issued).toBe(1);
+    expect(weeks.find((w) => w.start === prevWeek)?.summary.invoices.failed).toBe(1);
+
+    const months = digestPeriods(sales, NOW, "month");
+    expect(months.map((m) => m.start)).toEqual([month, prevMonth]);
+    const thisMonth = months[0].summary;
+    // Sales from this month only: a, b, and c when last week was still this month.
+    const expected = [100, 50.5, prevWeek + 3_600_000 >= month ? 20 : 0].reduce((x, y) => x + y, 0);
+    expect(thisMonth.paid.amount).toBe(expected);
+  });
+
+  it("leaves out sales older than the unit's history", () => {
+    const old = addDays(startOfDay(NOW), -40);
+    const r = digestPeriods([sale({ id: "o", createdAt: old })], NOW, "day");
+    expect(r).toEqual([]);
+    expect(digestPeriods([sale({ id: "o", createdAt: old })], NOW, "month").length).toBe(1);
+  });
+
   it("returns nothing when there are no sales", () => {
-    expect(digestDays([], NOW)).toEqual([]);
+    expect(digestPeriods([], NOW, "week")).toEqual([]);
   });
 });
 
-describe("defaultDay", () => {
+describe("defaultPeriod", () => {
   const today = startOfDay(NOW);
   const yesterday = addDays(today, -1);
   const lastWeek = addDays(today, -6);
 
-  it("opens on today when today has sales", () => {
-    expect(defaultDay([today, yesterday], today)).toBe(today);
+  it("opens on the current period when it has sales", () => {
+    expect(defaultPeriod([today, yesterday], today)).toBe(today);
   });
 
-  it("opens on the latest day with sales when today has none", () => {
-    expect(defaultDay([lastWeek, yesterday], today)).toBe(yesterday);
+  it("opens on the latest period with sales when the current one has none", () => {
+    expect(defaultPeriod([lastWeek, yesterday], today)).toBe(yesterday);
   });
 
-  it("opens on today when there is no history", () => {
-    expect(defaultDay([], today)).toBe(today);
+  it("opens on the current period when there is no history", () => {
+    expect(defaultPeriod([], today)).toBe(today);
   });
 });
