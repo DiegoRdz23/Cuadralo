@@ -6,7 +6,7 @@ Marca con tu nombre antes de empezar: `- [ ] (diego) …` / `- [ ] (silvestre) �
 
 ## Reparto v2 · mar 8 (noche) → mar 15 (Diego + Silvestre)
 
-**Fechas duras (CDMX):** postulación **jue 10, 23:59** · entrega **mar 15, 23:59**, sin tardías (se movió del sáb 12). Congelar código **lun 14, 18:00**; enviar **mar 15, 20:00**.
+**Fechas duras (CDMX):** postulación **mar 15, 23:59** (se movió del jue 10, dicho por Diego el 13 dic) · entrega **mar 15, 23:59**, sin tardías (se movió del sáb 12). Congelar código **lun 14, 18:00**; enviar **mar 15, 20:00**.
 
 ### Ya quedó (al mar 8, 8 PM)
 - [x] Cobro CoDi real con pey, webhook → "Pagada" en vivo, vencimiento, reabrir QR desde el panel (PRs 10–14, 16).
@@ -47,9 +47,10 @@ Ambos hacen de todo, pero **cada archivo tiene un solo dueño**. Si necesitas un
 
 **Diego**
 - [ ] (diego) `diego/h6-invoice-actions`: `<InvoiceActions saleId invoice />` en `SaleRow`: **Reintentar factura** (si `FAILED`), **PDF** y **XML** (si `ISSUED`), con ID token, carga y error en español; mostrar `emailError` si el correo falló.
+  - 13 dic (cloud): hecho en la rama `diego/factura-cobro-panel` (PR abierto, sin fusionar). Falta probarlo en producción.
 - [ ] (diego) Resolver los `TODO(confirm)` de `src/lib/invoices/facturapi.ts` con lo que viste en las facturas de prueba (`payment_form` 03, `product_key`, si en test manda correo real) y anotarlo en `docs/plans/H6.md`.
 - [ ] (diego) Probar a mano "Verificar pago" contra pey real (venta pagada con el webhook apagado un momento) y confirmar el `TODO(confirm)` de `src/lib/sales/verify.ts`.
-- [ ] (diego) Decidir con Silvestre si se reutiliza su código en C#. Si no, `THIRD_PARTY.md` → "Ninguno".
+- [x] (diego) Decidir con Silvestre si se reutiliza su código en C#. No se usó (13 dic): `THIRD_PARTY.md` → "Ninguno".
 
 **Silvestre**
 - [x] (silvestre) `silvestre/h7-mesa`: `/panel/mesa` con concepto + monto → `POST /api/sales` con `mode: 'RESTAURANT'` → `/cobro/[id]`.
@@ -60,6 +61,7 @@ Ambos hacen de todo, pero **cada archivo tiene un solo dueño**. Si necesitas un
 **Diego**
 - [ ] (diego) Confirmar que la postulación quedó **enviada** antes de las 20:00.
 - [ ] (diego) `diego/h9-cobro`: en `/cobro/[saleId]`, enlace "¿Cómo pago con CoDi?" a `/ayuda/codi` junto al QR; "Factura enviada" visible al pagar (Modo A); montar `<InvoiceRequestLink>` (Modo B); en el panel, `ring-ring` sólido en vez de `ring-ring/50`.
+  - 13 dic (cloud): `<InvoiceRequestLink>` montado en `/cobro` y "Verificar pago" ya crea el link de factura en ventas de mesa (rama `diego/factura-cobro-panel`). Falta el ciclo real de Modo B en producción.
 - [ ] (diego) H8: si Banamex ya está `ACTIVE`, cambiar a la key `cuadralo-hackaton` + su webhook y secreto en Vercel y cobrar $0.01 real. Si no, quedarse con la de pruebas y decirlo en `STATUS.md`.
 - [ ] (diego) Ensayar el guion sobre la demo real y ajustar `docs/entregables/guion-video.md`.
 
@@ -77,6 +79,7 @@ Ambos hacen de todo, pero **cada archivo tiene un solo dueño**. Si necesitas un
 - [ ] (diego) Decidir visibilidad del repo (propuesta: público el 15, tras revisar secretos).
 
 **Silvestre** (desde las 12:00 también dueño de la UI de Diego)
+- [ ] (silvestre) **Historial de ventas por día** (asignado 13 dic por Diego): poder ver las ventas de días anteriores en el panel, no solo las de hoy (selector de fecha o lista por día), con un resumen de lo importante de cada día: total cobrado, pendiente y vencido, número de ventas, facturas fallidas o sin pedir, y pagos extra o con monto distinto. Reusar `src/lib/sales/summary.ts` (pedirle a Diego lo que toque de su carril). [Alcance de "lo importante" por confirmar con Diego.]
 - [ ] (silvestre) `silvestre/h9-a11y` (adelantado al jue 10: PR 23 para `/cobro` y panel, PR de formularios y `/factura`; falta la prueba en celular): crítica de diseño + a11y WCAG 2.1 AA de `/cobro`, `/panel`, formularios, `/panel/mesa` y `/factura` sobre capturas reales (contraste, foco, toque ≥ 44 px, estados no solo por color, QR ≥ 280 px, monto legible en video). Arreglar todo lo alto antes de congelar (lun 14, 18:00); anotar en `docs/design/a11y-review-h9.md`.
 - [ ] (silvestre) Prueba en celular (Android e iOS si se puede) de `/cobro`, `/factura` y `/ayuda/codi`; bugs a `STATUS.md`.
 

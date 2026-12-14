@@ -110,6 +110,42 @@ describe("verifySalePayment", () => {
     expect(invoiced).toEqual([]);
   });
 
+  it("creates the Modo B invoice link when a RESTAURANT sale is found paid (and only then)", async () => {
+    const sales = { s1: sale({ mode: "RESTAURANT", hasCustomer: false }) };
+    const { deps, invoiced, tick } = setup(sales, [tx()]);
+    const links: string[] = [];
+    deps.onPaidRestaurant = async (id) => void links.push(id);
+
+    const out = await verifySalePayment("s1", deps);
+    expect(out.kind === "DONE" && out.result).toBe("PAID");
+    expect(links).toEqual(["s1"]);
+    expect(invoiced).toEqual([]);
+
+    // Already settled: no second link.
+    tick(VERIFY_COOLDOWN_MS);
+    await verifySalePayment("s1", deps);
+    expect(links).toEqual(["s1"]);
+  });
+
+  it("keeps the sale PAID when creating the Modo B link fails", async () => {
+    const sales = { s1: sale({ mode: "RESTAURANT", hasCustomer: false }) };
+    const { deps } = setup(sales, [tx()]);
+    deps.onPaidRestaurant = async () => {
+      throw new Error("firestore down");
+    };
+    const out = await verifySalePayment("s1", deps);
+    expect(out).toEqual({ kind: "DONE", result: "PAID", status: "PAID", checkedPey: true });
+    expect(sales.s1.status).toBe("PAID");
+  });
+
+  it("does not create a Modo B link for a VENDOR sale", async () => {
+    const { deps } = setup({ s1: sale() }, [tx()]);
+    const links: string[] = [];
+    deps.onPaidRestaurant = async (id) => void links.push(id);
+    await verifySalePayment("s1", deps);
+    expect(links).toEqual([]);
+  });
+
   it("answers NOT_FOUND for an unknown sale and NO_QR without a QR id", async () => {
     const { deps } = setup({ s2: sale({ codiQrId: "" }) }, []);
     expect(await verifySalePayment("nope", deps)).toEqual({ kind: "NOT_FOUND" });

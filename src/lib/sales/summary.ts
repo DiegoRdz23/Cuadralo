@@ -8,6 +8,8 @@ export interface PanelSale {
   amount: number;
   status: SaleStatus;
   invoice: InvoiceStatus;
+  /** Set when the CFDI was issued but the email to the customer failed. */
+  invoiceEmailError?: string;
   createdAt: number;
   expiresAt: number;
   extraPayments: number;

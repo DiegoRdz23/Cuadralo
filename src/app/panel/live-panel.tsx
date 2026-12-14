@@ -18,7 +18,7 @@ interface SaleDoc {
   numRef: string;
   amount: number;
   status: SaleStatus;
-  invoice?: { status?: InvoiceStatus };
+  invoice?: { status?: InvoiceStatus; emailError?: string };
   createdAt: Timestamp;
   expiresAt: Timestamp;
   extraPayments?: number;
@@ -51,6 +51,7 @@ export function LivePanel() {
             amount: x.amount,
             status: x.status,
             invoice: x.invoice?.status ?? "NOT_REQUESTED",
+            invoiceEmailError: x.invoice?.emailError,
             createdAt: x.createdAt.toMillis(),
             expiresAt: x.expiresAt.toMillis(),
             extraPayments: x.extraPayments ?? 0,
@@ -173,6 +174,7 @@ export function LivePanel() {
                   amount: s.amount,
                   status: now === null ? s.status : effectiveSaleStatus(s.status, s.expiresAt, now),
                   invoice: s.invoice,
+                  invoiceEmailError: s.invoiceEmailError,
                   time: timeFmt.format(s.createdAt),
                   href: `/cobro/${s.id}`,
                   // Only while the QR can still be paid: an expired QR needs a new charge.

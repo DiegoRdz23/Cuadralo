@@ -4,6 +4,7 @@ import { doc, onSnapshot, type Timestamp } from "firebase/firestore";
 import { CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { InvoiceRequestLink } from "@/components/cuadralo/invoice-request-link";
 import { Logo } from "@/components/cuadralo/logo";
 import { Money } from "@/components/cuadralo/money";
 import { QrPanel } from "@/components/cuadralo/qr-panel";
@@ -23,6 +24,8 @@ interface PublicSale {
   qrString: string;
   mode: SaleMode;
   expiresAt: Timestamp;
+  /** Modo B (H7): one-use /factura/[token] link, set by the server once a RESTAURANT sale is paid. */
+  invoiceLinkToken?: string;
 }
 
 type State = { kind: "loading" } | { kind: "missing" } | { kind: "error" } | { kind: "ready"; sale: PublicSale };
@@ -93,24 +96,30 @@ export function CobroLive({ saleId }: { saleId: string }) {
         <SaleStatusPill status={status} className="text-base" />
 
         {paid ? (
-          <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-paid bg-paid/10 px-10 py-12 animate-in fade-in zoom-in-95 duration-500 motion-reduce:animate-none">
-            <CircleCheck aria-hidden className="size-20 text-paid-ink" />
-            <p className="text-2xl font-bold">Pago recibido</p>
-            <p>Gracias. Ya puedes cerrar esta página.</p>
-            {seller ? (
-              <div className="mt-3 flex flex-wrap justify-center gap-3">
-                <Link href="/panel" className={cn(buttonVariants({ size: "lg" }))}>
-                  Volver al panel
-                </Link>
-                <Link
-                  href={sale.mode === "RESTAURANT" ? "/panel/mesa" : "/panel/ventas/nueva"}
-                  className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
-                >
-                  Nuevo cobro
-                </Link>
-              </div>
-            ) : null}
-          </div>
+          <>
+            <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-paid bg-paid/10 px-10 py-12 animate-in fade-in zoom-in-95 duration-500 motion-reduce:animate-none">
+              <CircleCheck aria-hidden className="size-20 text-paid-ink" />
+              <p className="text-2xl font-bold">Pago recibido</p>
+              <p>
+                {sale.mode === "RESTAURANT" && sale.invoiceLinkToken ? "Gracias." : "Gracias. Ya puedes cerrar esta página."}
+              </p>
+              {seller ? (
+                <div className="mt-3 flex flex-wrap justify-center gap-3">
+                  <Link href="/panel" className={cn(buttonVariants({ size: "lg" }))}>
+                    Volver al panel
+                  </Link>
+                  <Link
+                    href={sale.mode === "RESTAURANT" ? "/panel/mesa" : "/panel/ventas/nueva"}
+                    className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+                  >
+                    Nuevo cobro
+                  </Link>
+                </div>
+              ) : null}
+            </div>
+            {/* Modo B: the customer asks for their CFDI after paying (no ticket, no portal). */}
+            {sale.mode === "RESTAURANT" && sale.invoiceLinkToken ? <InvoiceRequestLink token={sale.invoiceLinkToken} /> : null}
+          </>
         ) : status === "EXPIRED" ? (
           <div className="rounded-xl border bg-sheet px-8 py-10">
             <p className="text-xl font-semibold">Este cobro venció</p>

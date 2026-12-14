@@ -4,6 +4,17 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-13 CDMX · cloud · Factura en `/cobro` y en el panel (rama `diego/factura-cobro-panel`)
+
+**Quedó (en PR, sin fusionar)**
+- `/cobro/[saleId]`: al pagar una venta de mesa (`RESTAURANT`) con `invoiceLinkToken`, se muestra `<InvoiceRequestLink>` ("Pide tu factura").
+- "Verificar pago" (`verify.ts` + su route) ahora llama `onPaidRestaurant` igual que el webhook; si falla, la venta sigue pagada. Tests nuevos en `tests/verify.test.ts`.
+- Panel: `<InvoiceActions>` en cada venta: "Reintentar factura" si `FAILED`; PDF y XML si `ISSUED`; aviso si el correo de la factura falló (`emailError`).
+- `THIRD_PARTY.md`: código previo "Ninguno" (no se usó el C# de Silvestre). La postulación se movió al mar 15, 23:59 (dicho por Diego).
+- `TASKS.md`: tarea nueva para Silvestre, historial de ventas por día con resumen.
+
+**Falta:** probar en producción el ciclo de Modo B, "Reintentar factura" y la descarga de PDF/XML; hasta entonces siguen las marcas `[PENDIENTE]` en los entregables.
+
 ## 2026-12-10 21:45 CDMX · cloud · Entregables al día tras PRs 19–24 (rama `claude/project-thread-86dv1f`)
 
 **Quedó:** `docs/entregables/` (descripción, `TESTING.md`, `THIRD_PARTY.md`, guion, checklist) sin marcas de lo que ya funciona en producción (cobro real, webhook, panel en vivo, factura de prueba, validación de RFC, `/ayuda/codi`, Modo B construido). Conteos: descripción 497/500, instrucciones 996/1000. `THIRD_PARTY.md` agrega `jose` y GitHub Actions. Nueva tarea en `TASKS.md`: pulir UI/UX antes de la entrega. Solo documentación.

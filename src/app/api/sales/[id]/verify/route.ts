@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { EnvError, peyEnv } from "@/env";
 import { AuthError, requireSeller } from "@/lib/auth/seller";
 import { adminDb } from "@/lib/firebase/admin";
+import { createInvoiceRequestForSale } from "@/lib/invoice-requests";
 import { issueInvoiceForSale } from "@/lib/invoices";
 import { PeyClient, PeyError } from "@/lib/pey/client";
 import { firestorePaymentStore, firestoreVerifyClaim } from "@/lib/sales/firestore-payment-store";
@@ -39,6 +40,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
       onPaidWithInvoice: async (saleId) => {
         after(() => issueInvoiceForSale(saleId));
       },
+      // Modo B (H7): same as the webhook, so /cobro shows "Pide tu factura" when the payment arrives this way.
+      onPaidRestaurant: createInvoiceRequestForSale,
       log: (msg, data) => console.warn(msg, data),
     });
 
