@@ -4,6 +4,21 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-14 CDMX (madrugada) · cloud · Registro de cuentas (rama `cloud/registro-cuentas`)
+
+**Quedó (en PR, sin fusionar)**
+- `/registro`: correo, contraseña (mín. 8) y confirmación, con el estilo actual. Firebase crea la cuenta en el navegador (`createUserWithEmailAndPassword`), deja la sesión abierta y manda al panel (respeta `?next=/panel/...`).
+- `/login` tiene "¿Aún no tienes cuenta? Crea una" y `/registro` tiene "¿Ya tienes cuenta? Entra"; los dos conservan `next`.
+- Mensajes en español en `src/lib/auth/messages.ts` (los del login se movieron ahí sin cambiar el texto): correo ya registrado, correo inválido, contraseña débil, registro apagado en Firebase, sin conexión. Validación antes de llamar a Firebase; el foco va al primer campo con error.
+- Una cuenta nueva solo ve sus propias ventas (reglas y consulta por `createdBy`, sin cambios).
+- **Ojo:** pey y Facturapi usan las llaves del equipo; con `SELLER_EMAILS` vacío, cualquier cuenta nueva cobra a la cuenta de la Integradora y factura con la organización de Facturapi del equipo. Ver sección 7 de las reglas (7.3(c) y 7.4) y `docs/setup/firebase-y-vercel.md` paso 4.
+- Tests nuevos: `tests/auth-messages.test.ts`; e2e de humo para los enlaces y la validación de `/registro`.
+- Verificación: lint ✅, typecheck ✅, test ✅ (149; los 9 de reglas se saltan sin emulador), build ✅. e2e no se corrió aquí (no hay Chromium en el contenedor); lo corre el CI.
+
+**Falta:** crear una cuenta real en el preview y entrar al panel con ella.
+
+---
+
 ## 2026-12-14 CDMX (madrugada) · cloud · Ventas por semana y por mes (rama `diego/historial-semana-mes`)
 
 **Quedó (en PR, sin fusionar)**

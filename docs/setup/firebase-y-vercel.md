@@ -102,4 +102,5 @@ Pega eso después de `FIREBASE_PRIVATE_KEY=`. Luego `npm run dev` y abre http://
 
 1. Firebase → **Firestore Database → Reglas**.
 2. Borra lo que haya y pega el contenido de `firestore.rules` del repo. **Publicar**.
-3. Opcional, para que nadie más cree cuentas: **Authentication → Configuración → Acciones del usuario** y desmarca "Habilitar creación (registro)". Y/o en Vercel agrega `SELLER_EMAILS` (Config) con el correo de la cuenta demo.
+3. Registro de cuentas (`/registro`): necesita **Authentication → Configuración → Acciones del usuario → "Habilitar creación (registro)"** marcado. Si lo desmarcas, `/registro` dice "Por ahora no se pueden crear cuentas nuevas".
+4. Quién puede cobrar: con `SELLER_EMAILS` vacío, **cualquier cuenta con sesión cobra con la llave de pey y la de Facturapi del equipo** (el dinero llega a la cuenta de la Integradora). Para que solo cobren las cuentas del equipo, agrega en Vercel `SELLER_EMAILS` (Config) con esos correos separados por coma; las demás cuentas entran al panel pero al cobrar ven "Esta cuenta no tiene permiso para cobrar."
