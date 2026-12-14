@@ -1,12 +1,14 @@
 "use client";
 
 import { doc, onSnapshot, type Timestamp } from "firebase/firestore";
-import { CircleCheck } from "lucide-react";
+import { CalendarX, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { LoadingState } from "@/components/cuadralo/loading-state";
 import { InvoiceRequestLink } from "@/components/cuadralo/invoice-request-link";
 import { Logo } from "@/components/cuadralo/logo";
 import { Money } from "@/components/cuadralo/money";
+import { PaidMark } from "@/components/cuadralo/paid-mark";
 import { QrPanel } from "@/components/cuadralo/qr-panel";
 import { SaleStatusPill } from "@/components/cuadralo/status-pill";
 import { VerifyPaymentButton } from "@/components/cuadralo/verify-payment-button";
@@ -57,7 +59,7 @@ export function CobroLive({ saleId }: { saleId: string }) {
     };
   }, []);
 
-  if (state.kind === "loading") return <Centered>Cargando cobro…</Centered>;
+  if (state.kind === "loading") return <LoadingState className="flex-1 justify-center">Cargando cobro…</LoadingState>;
   if (state.kind === "missing") return <Centered>Este cobro no existe. Pide a quien te cobra un QR nuevo.</Centered>;
   if (state.kind === "error") return <Centered>No pudimos cargar el cobro. Revisa tu conexión y recarga la página.</Centered>;
 
@@ -93,12 +95,12 @@ export function CobroLive({ saleId }: { saleId: string }) {
       </p>
 
       <div className="flex flex-col items-center gap-4">
-        <SaleStatusPill status={status} className="text-base" />
+        <SaleStatusPill status={status} className={cn("text-base", paid && "cq-pop")} />
 
         {paid ? (
           <>
-            <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-paid bg-paid/10 px-10 py-12 animate-in fade-in zoom-in-95 duration-500 motion-reduce:animate-none">
-              <CircleCheck aria-hidden className="size-20 text-paid-ink" />
+            <div className="cq-stamp flex flex-col items-center gap-3 rounded-xl border-2 border-paid bg-sheet px-8 py-10 shadow-sheet sm:px-12 sm:py-12">
+              <PaidMark />
               <p className="text-2xl font-bold">Pago recibido</p>
               <p>
                 {sale.mode === "RESTAURANT" && sale.invoiceLinkToken ? "Gracias." : "Gracias. Ya puedes cerrar esta página."}
@@ -121,12 +123,14 @@ export function CobroLive({ saleId }: { saleId: string }) {
             {sale.mode === "RESTAURANT" && sale.invoiceLinkToken ? <InvoiceRequestLink token={sale.invoiceLinkToken} /> : null}
           </>
         ) : status === "EXPIRED" ? (
-          <div className="rounded-xl border bg-sheet px-8 py-10">
+          <div className="cq-rise flex flex-col items-center rounded-xl border bg-sheet px-8 py-10">
+            <CalendarX aria-hidden className="mb-3 size-10 text-muted-foreground" />
             <p className="text-xl font-semibold">Este cobro venció</p>
             <p className="mt-1 text-muted-foreground">Pide a quien te cobra que genere uno nuevo.</p>
           </div>
         ) : status === "AMOUNT_MISMATCH" ? (
-          <div className="rounded-xl border border-alert bg-sheet px-8 py-10">
+          <div className="cq-rise flex flex-col items-center rounded-xl border-2 border-alert bg-sheet px-8 py-10">
+            <TriangleAlert aria-hidden className="mb-3 size-10 text-alert" />
             <p className="text-xl font-semibold">El monto pagado no coincide</p>
             <p className="mt-1 text-muted-foreground">Avísale a quien te cobra para que lo revise.</p>
           </div>

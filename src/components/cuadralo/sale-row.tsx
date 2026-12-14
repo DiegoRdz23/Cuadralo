@@ -28,8 +28,9 @@ export function SaleRow({ sale, highlight = false }: { sale: SaleRowData; highli
     <li
       className={cn(
         "relative grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 border-b border-grid px-4 py-3 last:border-b-0 @xl:grid-cols-[minmax(0,1fr)_auto_8.5rem_9.5rem]",
-        "transition-colors duration-[var(--duration-pay)] motion-reduce:transition-none",
-        highlight && "bg-paid/15",
+        "transition-[background-color,box-shadow] duration-[var(--duration-pay)] motion-reduce:transition-none",
+        // Just changed state: green wash plus a left rule, like a line ticked off in the ledger.
+        highlight && "bg-paid/15 shadow-[inset_4px_0_0_var(--c-paid)]",
         sale.href && "hover:bg-muted/40 focus-within:bg-muted/40",
       )}
     >
@@ -54,7 +55,7 @@ export function SaleRow({ sale, highlight = false }: { sale: SaleRowData; highli
       </div>
       <Money amount={sale.amount} className="text-right" />
       <div className="col-span-2 flex flex-wrap items-center gap-3 @xl:col-span-1">
-        <SaleStatusPill status={sale.status} />
+        <SaleStatusPill status={sale.status} className={cn(highlight && sale.status === "PAID" && "cq-pop")} />
       </div>
       <InvoiceStatusPill status={sale.invoice} className="col-span-2 @xl:col-span-1" />
       {sale.verifiable ? (
