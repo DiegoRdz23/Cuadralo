@@ -1,17 +1,41 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { Download, Mail } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
-/** PDF/XML for the customer: asks the server for a fresh signed URL each time (never stored). */
+/**
+ * PDF/XML for the customer: asks the server for a fresh signed URL each time (never stored).
+ * "Reenviar a mi correo" emails the CFDI again to the address they typed in the form.
+ */
 export function InvoiceDownloads({ token }: { token: string }) {
-  const [pending, setPending] = useState<"pdf" | "xml" | null>(null);
+  const [pending, setPending] = useState<"pdf" | "xml" | "resend" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState<string | null>(null);
+
+  async function resend() {
+    setPending("resend");
+    setError(null);
+    setSent(null);
+    try {
+      const res = await fetch(`/api/invoice-requests/${encodeURIComponent(token)}/resend`, { method: "POST" });
+      const json = await res.json().catch(() => null);
+      if (res.ok && typeof json?.maskedEmail === "string") {
+        setSent(`Te la reenviamos a ${json.maskedEmail}. Revisa también tu carpeta de spam.`);
+      } else {
+        setError(json?.error?.message ?? "No pudimos reenviar tu factura. Inténtalo de nuevo.");
+      }
+    } catch {
+      setError("Sin conexión. Revisa tu internet e inténtalo de nuevo.");
+    } finally {
+      setPending(null);
+    }
+  }
 
   async function download(format: "pdf" | "xml") {
     setPending(format);
     setError(null);
+    setSent(null);
     try {
       const res = await fetch(`/api/invoice-requests/${encodeURIComponent(token)}/download`, {
         method: "POST",
@@ -43,8 +67,12 @@ export function InvoiceDownloads({ token }: { token: string }) {
           {pending === "xml" ? "Descargando…" : "Descargar XML"}
         </Button>
       </div>
-      <p role="status" className="text-sm font-medium text-alert">
-        {error}
+      <Button variant="ghost" onClick={resend} disabled={pending !== null}>
+        <Mail aria-hidden />
+        {pending === "resend" ? "Reenviando…" : "¿No te llegó? Reenviar a mi correo"}
+      </Button>
+      <p role="status" className={error ? "text-sm font-medium text-alert" : "text-sm text-muted-foreground"}>
+        {error ?? sent}
       </p>
     </div>
   );

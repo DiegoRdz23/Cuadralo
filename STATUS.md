@@ -4,6 +4,20 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-14 CDMX (madrugada) · silvestre (con Claude) · Reenviar factura (rama `silvestre/reenviar-factura`)
+
+**Quedó (en rama, sin PR)**
+- Panel: botón **Reenviar** junto a PDF y XML en ventas con factura timbrada (`InvoiceActions`). Confirma con el correo enmascarado ("c•••@dominio.com").
+- `/factura/[token]`: "¿No te llegó? Reenviar a mi correo" debajo de las descargas. Funciona aunque el link ya se haya usado, dentro de la misma ventana de 30 días de las descargas.
+- `resendInvoiceEmail` en `src/lib/invoices/service.ts`: solo facturas `ISSUED`, solo al correo guardado con los datos fiscales (nunca uno que venga en la petición), una vez cada **15 minutos** por venta (`invoice.resentAt` en transacción). No re-timbra ni toca el pago. Si el envío falla no se guarda `emailError` (el primer correo pudo haber llegado); el botón muestra el error. Si sale bien, limpia `emailError`.
+- Rutas: `POST /api/sales/[id]/invoice/resend` (vendedor dueño de la venta) y `POST /api/invoice-requests/[token]/resend` (mismo permiso que las descargas). 429 con `Retry-After` mientras corre la espera. Al cliente no se le muestra el error de Facturapi.
+- Toca archivos del carril de Diego: `invoice-actions.tsx` y `src/lib/invoices/**`.
+- Verificación: lint ✅, typecheck ✅, test ✅ (135), build ✅. e2e no se corrió en local (lo corre el CI).
+
+**Falta:** probarlo en el preview con una factura de prueba real (Facturapi en modo test) y con un correo propio, no de clientes.
+
+---
+
 ## 2026-12-14 CDMX (madrugada) · cloud · Tres ajustes (rama `diego/ajustes-finales`)
 
 **Quedó (en PR, sin fusionar)**

@@ -1,7 +1,7 @@
 import "server-only";
-import { Timestamp, type DocumentSnapshot, type Firestore } from "firebase-admin/firestore";
+import { FieldValue, Timestamp, type DocumentSnapshot, type Firestore } from "firebase-admin/firestore";
 import type { InvoiceableSale, InvoiceStore, SaleInvoice } from "./service";
-import { invoiceSkipReason } from "./service";
+import { RESEND_COOLDOWN_MS, invoiceSkipReason, resendBlock } from "./service";
 
 function toDate(v: unknown): Date | undefined {
   if (v instanceof Timestamp) return v.toDate();
@@ -19,6 +19,7 @@ function readSale(snap: DocumentSnapshot): InvoiceableSale | null {
     lockedUntil: toDate(inv.lockedUntil),
     issuedAt: toDate(inv.issuedAt),
     emailedAt: toDate(inv.emailedAt),
+    resentAt: toDate(inv.resentAt),
     updatedAt: toDate(inv.updatedAt),
   };
   return {
@@ -67,6 +68,23 @@ export function firestoreInvoiceStore(db: Firestore): InvoiceStore {
       // Public mirror: status only (no tax data, no ids).
       batch.set(publicSales.doc(saleId), { invoiceStatus: invoice.status }, { merge: true });
       await batch.commit();
+    },
+
+    async claimResend(saleId, now, cooldownMs = RESEND_COOLDOWN_MS) {
+      const ref = sales.doc(saleId);
+      return db.runTransaction(async (tx) => {
+        const sale = readSale(await tx.get(ref));
+        const block = resendBlock(sale, now, cooldownMs);
+        if (block || !sale?.invoice.providerId || !sale.customer?.email) {
+          return { claimed: false as const, ...(block ?? { reason: "NOT_FOUND" as const }) };
+        }
+        tx.update(ref, { "invoice.resentAt": now });
+        return { claimed: true as const, providerId: sale.invoice.providerId, email: sale.customer.email };
+      });
+    },
+
+    async markEmailed(saleId, emailedAt) {
+      await sales.doc(saleId).update({ "invoice.emailedAt": emailedAt, "invoice.emailError": FieldValue.delete() });
     },
   };
 }

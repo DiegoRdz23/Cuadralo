@@ -1,13 +1,13 @@
 "use client";
 
-import { Download, RotateCw } from "lucide-react";
+import { Download, Mail, RotateCw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { clientAuth } from "@/lib/firebase/client";
 import type { InvoiceStatus } from "@/lib/sales/types";
 import { cn } from "@/lib/utils";
 
-type Busy = null | "retry" | "pdf" | "xml";
+type Busy = null | "retry" | "pdf" | "xml" | "resend";
 
 async function authHeader(): Promise<Record<string, string>> {
   const token = await clientAuth().currentUser?.getIdToken();
@@ -16,7 +16,7 @@ async function authHeader(): Promise<Record<string, string>> {
 
 /**
  * Panel actions for a sale's CFDI (H6): "Reintentar factura" when stamping failed,
- * PDF / XML when issued. Download links are short-lived and never stored: each click asks for a fresh one.
+ * PDF / XML and "Reenviar" (email it again to the customer's stored address) when issued. Download links are short-lived and never stored: each click asks for a fresh one.
  * The new invoice state reaches the row through Firestore, like everything else in the panel.
  */
 export function InvoiceActions({
@@ -56,6 +56,27 @@ export function InvoiceActions({
         });
       } else {
         setMessage({ text: json?.error?.message ?? "No pudimos reintentar la factura. Inténtalo de nuevo.", tone: "error" });
+      }
+    } catch {
+      setMessage({ text: "Sin conexión. Revisa tu internet e inténtalo de nuevo.", tone: "error" });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function resend() {
+    setBusy("resend");
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/sales/${encodeURIComponent(saleId)}/invoice/resend`, {
+        method: "POST",
+        headers: await authHeader(),
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok && typeof json?.maskedEmail === "string") {
+        setMessage({ text: `Factura reenviada a ${json.maskedEmail}.`, tone: "info" });
+      } else {
+        setMessage({ text: json?.error?.message ?? "No pudimos reenviar la factura. Inténtalo de nuevo.", tone: "error" });
       }
     } catch {
       setMessage({ text: "Sin conexión. Revisa tu internet e inténtalo de nuevo.", tone: "error" });
@@ -117,6 +138,11 @@ export function InvoiceActions({
             <Download aria-hidden />
             {busy === "xml" ? "Abriendo…" : "XML"}
             <span className="sr-only"> de la factura</span>
+          </Button>
+          <Button type="button" variant="outline" onClick={resend} disabled={busy !== null}>
+            <Mail aria-hidden />
+            {busy === "resend" ? "Reenviando…" : "Reenviar"}
+            <span className="sr-only"> la factura al correo del cliente</span>
           </Button>
         </>
       )}

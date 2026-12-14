@@ -15,6 +15,8 @@ export interface SaleInvoice {
   issuedAt?: Date;
   emailedAt?: Date;
   emailError?: string;
+  /** Last "Reenviar factura" request; spaces resends out (RESEND_COOLDOWN_MS). */
+  resentAt?: Date;
   updatedAt?: Date;
 }
 
@@ -64,7 +66,20 @@ export interface InvoiceStore {
   claim(saleId: string, now: Date, leaseMs: number): Promise<ClaimResult>;
   /** Replaces sales/{id}.invoice (releasing the lock) and mirrors the status to publicSales. */
   saveInvoice(saleId: string, invoice: SaleInvoice): Promise<void>;
+  /**
+   * Atomically: read the sale, apply `resendBlock`, and if allowed set `invoice.resentAt = now`.
+   * Returns the CFDI id and the customer's stored email (the only address a resend goes to).
+   */
+  claimResend(saleId: string, now: Date, cooldownMs: number): Promise<ClaimResendResult>;
+  /** After a successful resend: sets `invoice.emailedAt` and clears `emailError`. Leaves the rest of the invoice alone. */
+  markEmailed(saleId: string, emailedAt: Date): Promise<void>;
 }
+
+export type ResendBlockReason = "NOT_FOUND" | "NOT_ISSUED" | "NO_EMAIL" | "TOO_SOON";
+
+export type ClaimResendResult =
+  | { claimed: true; providerId: string; email: string }
+  | { claimed: false; reason: ResendBlockReason; retryAfterMs?: number };
 
 export interface InvoiceDeps {
   store: InvoiceStore;
@@ -200,4 +215,71 @@ export async function getInvoiceDownloadUrl(
   if (sale.invoice?.status !== "ISSUED" || !sale.invoice.providerId) return { ok: false, reason: "NOT_ISSUED" };
   const { url, expiresAt } = await deps.provider().downloadUrl(sale.invoice.providerId, format);
   return { ok: true, url, expiresAt };
+}
+
+/** Minimum time between two resends of the same CFDI, from the panel or the customer's link. */
+export const RESEND_COOLDOWN_MS = 15 * 60_000;
+
+/** Pure: can this sale's CFDI be emailed again now? Only issued invoices, only to the stored address. */
+export function resendBlock(
+  sale: InvoiceableSale | null,
+  now: Date,
+  cooldownMs = RESEND_COOLDOWN_MS,
+): { reason: ResendBlockReason; retryAfterMs?: number } | null {
+  if (!sale) return { reason: "NOT_FOUND" };
+  if (sale.invoice?.status !== "ISSUED" || !sale.invoice.providerId) return { reason: "NOT_ISSUED" };
+  if (!sale.customer?.email) return { reason: "NO_EMAIL" };
+  const last = sale.invoice.resentAt?.getTime();
+  if (last !== undefined) {
+    const wait = last + cooldownMs - now.getTime();
+    if (wait > 0) return { reason: "TOO_SOON", retryAfterMs: wait };
+  }
+  return null;
+}
+
+/** "c•••@example.com": enough for the person to recognise the address, without showing it whole. */
+export function maskEmail(email: string): string {
+  const at = email.lastIndexOf("@");
+  if (at < 1) return "•••";
+  return `${email[0]}•••${email.slice(at)}`;
+}
+
+export type ResendResult =
+  | { ok: true; maskedEmail: string }
+  | { ok: false; reason: ResendBlockReason; retryAfterMs?: number }
+  | { ok: false; reason: "SEND_FAILED"; error: string };
+
+/**
+ * "Reenviar factura": emails the already issued CFDI again, to the email stored with the
+ * customer's tax data (never an address from the request), at most once per RESEND_COOLDOWN_MS (15 min).
+ * Never re-stamps and never touches the payment.
+ */
+export async function resendInvoiceEmail(
+  saleId: string,
+  deps: Pick<InvoiceDeps, "store" | "provider" | "now" | "log">,
+): Promise<ResendResult> {
+  const now = deps.now ?? (() => new Date());
+  const log = deps.log ?? defaultLog;
+
+  const claim = await deps.store.claimResend(saleId, now(), RESEND_COOLDOWN_MS);
+  if (!claim.claimed) {
+    return { ok: false, reason: claim.reason, ...(claim.retryAfterMs !== undefined ? { retryAfterMs: claim.retryAfterMs } : {}) };
+  }
+
+  try {
+    await deps.provider().sendByEmail(claim.providerId, claim.email);
+  } catch (e) {
+    const error = errorMessage(e);
+    // No customer data in logs.
+    // Nothing is saved: the first email may have arrived; the button shows this error.
+    log("invoice resend failed", { saleId, status: e instanceof InvoiceProviderError ? e.status : 0 });
+    return { ok: false, reason: "SEND_FAILED", error };
+  }
+
+  try {
+    await deps.store.markEmailed(saleId, now());
+  } catch (e) {
+    log("invoice resend save failed", { saleId, name: e instanceof Error ? e.name : "unknown" });
+  }
+  return { ok: true, maskedEmail: maskEmail(claim.email) };
 }

@@ -6,7 +6,7 @@ import { firestoreInvoiceStore } from "./firestore-store";
 import type { InvoiceFileFormat } from "./provider";
 import * as service from "./service";
 
-export type { InvoiceOutcome, IssueInvoiceResult, SaleInvoice } from "./service";
+export type { InvoiceOutcome, IssueInvoiceResult, ResendResult, SaleInvoice } from "./service";
 export { InvoiceProviderError } from "./provider";
 export type { InvoiceFileFormat } from "./provider";
 
@@ -45,4 +45,9 @@ export function getInvoiceDownloadUrl(
   deps: service.InvoiceDeps = defaultInvoiceDeps(),
 ) {
   return service.getInvoiceDownloadUrl(saleId, format, deps);
+}
+
+/** "Reenviar factura": emails the issued CFDI again to the customer's stored email (cooldown applies). */
+export function resendInvoiceEmail(saleId: string, deps: service.InvoiceDeps = defaultInvoiceDeps()) {
+  return service.resendInvoiceEmail(saleId, deps);
 }
