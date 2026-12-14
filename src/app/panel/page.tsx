@@ -7,8 +7,8 @@ export default function PanelPage() {
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[31px] font-bold">Ventas de hoy</h1>
-          <p className="text-muted-foreground">Se actualizan solas cuando tus clientes pagan.</p>
+          <h1 className="text-[31px] font-bold">Tus ventas</h1>
+          <p className="text-muted-foreground">Se actualizan solas cuando tus clientes pagan. Elige un día para ver su resumen.</p>
         </div>
         <Button asChild>
           <Link href="/panel/ventas/nueva">Nueva venta</Link>

@@ -4,6 +4,21 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-13 CDMX (noche) · cloud · Historial de ventas por día (rama `diego/historial-por-dia`)
+
+**Quedó (en PR, sin fusionar)**
+- `/panel` ahora muestra las ventas de los últimos 30 días agrupadas por día local: selector de días ("Hoy", "Ayer", fecha corta) con lo cobrado y las alertas de cada día.
+- Si hoy no hay ventas, el panel abre en el último día con ventas (con un aviso); al registrar una venta hoy, cambia solo a hoy. "Hoy" siempre está en el selector.
+- Resumen del día elegido: tarjetas de cobrado, pendiente y vencido, más ventas, facturas enviadas, facturas con error, pagadas sin factura pedida, monto distinto y pagos repetidos. Las alertas y la lista son las del día elegido.
+- Lógica en `src/lib/sales/summary.ts` (`digestDays`, `defaultDay`, `addDays`, conteos de factura en `summarizeSales`) con tests nuevos.
+- Firestore: la consulta sigue siendo un rango sobre `createdAt` con `orderBy` del mismo campo; no necesita índice compuesto ni cambio de reglas.
+- Tarea pasada de Silvestre a Diego en `TASKS.md`.
+- Verificación: lint ✅, typecheck ✅, test ✅ (124), build ✅.
+
+**Falta:** verlo en el preview con la cuenta demo (el agente cloud no puede entrar al panel con sesión); capturas para la crítica de diseño.
+
+---
+
 ## 2026-12-13 CDMX · cloud · Factura en `/cobro` y en el panel (rama `diego/factura-cobro-panel`)
 
 **Quedó (en PR, sin fusionar)**
