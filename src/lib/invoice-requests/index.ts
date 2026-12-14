@@ -1,7 +1,13 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { adminDb } from "@/lib/firebase/admin";
-import { getInvoiceDownloadUrl, issueInvoiceForSale, type InvoiceFileFormat } from "@/lib/invoices";
+import {
+  getInvoiceDownloadUrl,
+  issueInvoiceForSale,
+  resendInvoiceEmail,
+  type InvoiceFileFormat,
+  type ResendResult,
+} from "@/lib/invoices";
 import type { CustomerData } from "@/lib/sales/schema";
 import { firestoreInvoiceRequestStore } from "./firestore-store";
 import * as service from "./service";
@@ -42,4 +48,17 @@ export async function getInvoiceDownloadForToken(token: string, format: InvoiceF
   if (state.kind !== "DONE" || !req) return { ok: false, reason: state.kind === "NOT_FOUND" ? "NOT_FOUND" : "NOT_ISSUED" };
   if (!state.canDownload) return { ok: false, reason: "NOT_ISSUED" };
   return getInvoiceDownloadUrl(req.saleId, format);
+}
+
+/**
+ * "Reenviar a mi correo" on /factura/[token]: same window as the downloads (issued CFDI, link
+ * still within INVOICE_DOWNLOAD_WINDOW_MS). Goes only to the email the customer typed in the form.
+ */
+export async function resendInvoiceForToken(token: string): Promise<ResendResult> {
+  if (!service.isTokenFormat(token)) return { ok: false, reason: "NOT_FOUND" };
+  const { req, sale } = await store().read(token);
+  const state = service.requestState(req, sale, new Date());
+  if (state.kind !== "DONE" || !req) return { ok: false, reason: state.kind === "NOT_FOUND" ? "NOT_FOUND" : "NOT_ISSUED" };
+  if (!state.canDownload) return { ok: false, reason: "NOT_ISSUED" };
+  return resendInvoiceEmail(req.saleId);
 }

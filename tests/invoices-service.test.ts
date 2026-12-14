@@ -1,9 +1,13 @@
 import { describe, expect, it, vi, type Mock } from "vitest";
 import {
   INVOICE_LEASE_MS,
+  RESEND_COOLDOWN_MS,
   getInvoiceDownloadUrl,
   invoiceSkipReason,
   issueInvoiceForSale,
+  maskEmail,
+  resendBlock,
+  resendInvoiceEmail,
   type InvoiceableSale,
   type InvoiceStore,
   type SaleInvoice,
@@ -53,6 +57,18 @@ function memoryStore(initial: InvoiceableSale | null) {
       void lockedUntil;
       saved.push(rest);
       if (sale) sale.invoice = rest;
+    },
+    async claimResend(_id, now, cooldownMs) {
+      const block = resendBlock(sale, now, cooldownMs);
+      if (block || !sale) return { claimed: false, ...(block ?? { reason: "NOT_FOUND" as const }) };
+      sale.invoice = { ...sale.invoice, resentAt: now };
+      return { claimed: true, providerId: sale.invoice.providerId!, email: sale.customer!.email };
+    },
+    async markEmailed(_id, emailedAt) {
+      if (!sale) return;
+      const { emailError, ...rest } = sale.invoice;
+      void emailError;
+      sale.invoice = { ...rest, emailedAt };
     },
   };
   return { store, saved, current: () => sale };
@@ -300,5 +316,73 @@ describe("getInvoiceDownloadUrl", () => {
       ok: false,
       reason: "NOT_FOUND",
     });
+  });
+});
+
+describe("resendInvoiceEmail", () => {
+  const issued = (over: Partial<SaleInvoice> = {}) =>
+    paidSale({ invoice: { status: "ISSUED", providerId: "inv_1", emailedAt: NOW, ...over } });
+  const at = (ms: number) => () => new Date(NOW.getTime() + ms);
+
+  it("emails the issued CFDI again to the stored address only and returns it masked", async () => {
+    const mem = memoryStore(issued({ emailError: "falló el correo" }));
+    const provider = fakeProvider();
+    const res = await resendInvoiceEmail("sale1", { store: mem.store, provider: () => provider, now: at(5_000), log: quiet });
+    expect(res).toEqual({ ok: true, maskedEmail: "c•••@example.com" });
+    expect(provider.sendByEmail).toHaveBeenCalledTimes(1);
+    expect(provider.sendByEmail).toHaveBeenCalledWith("inv_1", "cliente@example.com");
+    expect(provider.issue).not.toHaveBeenCalled();
+    expect(mem.current()?.invoice.emailError).toBeUndefined();
+    expect(mem.current()?.invoice.emailedAt).toEqual(new Date(NOW.getTime() + 5_000));
+    expect(mem.current()?.status).toBe("PAID");
+  });
+
+  it("waits 15 minutes between two resends of the same sale", async () => {
+    expect(RESEND_COOLDOWN_MS).toBe(15 * 60_000);
+    const mem = memoryStore(issued());
+    const provider = fakeProvider();
+    const deps = (ms: number) => ({ store: mem.store, provider: () => provider, now: at(ms), log: quiet });
+    expect((await resendInvoiceEmail("sale1", deps(0))).ok).toBe(true);
+    expect(await resendInvoiceEmail("sale1", deps(10 * 60_000))).toEqual({
+      ok: false,
+      reason: "TOO_SOON",
+      retryAfterMs: RESEND_COOLDOWN_MS - 10 * 60_000,
+    });
+    expect((await resendInvoiceEmail("sale1", deps(RESEND_COOLDOWN_MS))).ok).toBe(true);
+    expect(provider.sendByEmail).toHaveBeenCalledTimes(2);
+  });
+
+  it("does nothing for sales without an issued CFDI or without an email", async () => {
+    const provider = fakeProvider();
+    const run = (sale: InvoiceableSale | null) =>
+      resendInvoiceEmail("sale1", { store: memoryStore(sale).store, provider: () => provider, now: at(0), log: quiet });
+    expect(await run(null)).toEqual({ ok: false, reason: "NOT_FOUND" });
+    expect(await run(paidSale({ invoice: { status: "FAILED", error: "x" } }))).toEqual({ ok: false, reason: "NOT_ISSUED" });
+    expect(await run(paidSale({ invoice: { status: "PENDING", providerId: "inv_1" } }))).toEqual({ ok: false, reason: "NOT_ISSUED" });
+    expect(await run(paidSale({ customer: undefined, invoice: { status: "ISSUED", providerId: "inv_1" } }))).toEqual({
+      ok: false,
+      reason: "NO_EMAIL",
+    });
+    expect(provider.sendByEmail).not.toHaveBeenCalled();
+  });
+
+  it("reports a failed send without saving an email error over the first delivery", async () => {
+    const mem = memoryStore(issued());
+    const provider = fakeProvider({
+      sendByEmail: vi.fn<InvoiceProvider["sendByEmail"]>(async () => {
+        throw new InvoiceProviderError(503, "down");
+      }),
+    });
+    const res = await resendInvoiceEmail("sale1", { store: mem.store, provider: () => provider, now: at(0), log: quiet });
+    expect(res).toMatchObject({ ok: false, reason: "SEND_FAILED" });
+    expect(mem.current()?.invoice.emailError).toBeUndefined();
+    expect(mem.current()?.invoice.status).toBe("ISSUED");
+  });
+});
+
+describe("maskEmail", () => {
+  it("keeps the first letter and the domain", () => {
+    expect(maskEmail("ana.lopez@gmail.com")).toBe("a•••@gmail.com");
+    expect(maskEmail("@raro")).toBe("•••");
   });
 });
