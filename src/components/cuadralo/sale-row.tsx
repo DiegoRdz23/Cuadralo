@@ -20,6 +20,8 @@ export interface SaleRowData {
   href?: string;
   /** Show "Verificar pago" (only while pending and not expired). */
   verifiable?: boolean;
+  /** Landing example: invoice buttons can be pressed but do nothing. */
+  demo?: boolean;
 }
 
 /** One ledger line. `highlight` briefly marks a row that just changed state. */
@@ -66,6 +68,7 @@ export function SaleRow({ sale, highlight = false }: { sale: SaleRowData; highli
         saleId={sale.id}
         invoice={sale.invoice}
         emailError={sale.invoiceEmailError}
+        demo={sale.demo}
         className="col-span-2 @xl:col-span-4"
       />
     </li>

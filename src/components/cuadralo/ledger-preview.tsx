@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { SaleRow, type SaleRowData } from "./sale-row";
 
 const rows: SaleRowData[] = [
-  { id: "a", concept: "Lente 50 mm f/1.8", numRef: "1042", amount: 3450, status: "PAID", invoice: "ISSUED", time: "10:12" },
-  { id: "b", concept: "Tripié de aluminio", numRef: "1043", amount: 1280, status: "PENDING", invoice: "PENDING", time: "11:40" },
-  { id: "c", concept: "Limpieza de sensor", numRef: "1044", amount: 650, status: "PENDING", invoice: "PENDING", time: "12:05" },
+  { id: "a", concept: "Lente 50 mm f/1.8", numRef: "1042", amount: 3450, status: "PAID", invoice: "ISSUED", time: "10:12", demo: true },
+  { id: "b", concept: "Tripié de aluminio", numRef: "1043", amount: 1280, status: "PENDING", invoice: "PENDING", time: "11:40", demo: true },
+  { id: "c", concept: "Limpieza de sensor", numRef: "1044", amount: 650, status: "PENDING", invoice: "PENDING", time: "12:05", demo: true },
 ];
 
 /**
