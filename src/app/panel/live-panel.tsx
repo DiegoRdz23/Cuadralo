@@ -1,14 +1,24 @@
 "use client";
 
 import { collection, onSnapshot, orderBy, query, Timestamp, where } from "firebase/firestore";
-import { Receipt, TriangleAlert } from "lucide-react";
+import { CalendarDays, Receipt, TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState } from "@/components/cuadralo/empty-state";
 import { KpiCard } from "@/components/cuadralo/kpi-card";
 import { SaleRow } from "@/components/cuadralo/sale-row";
 import { clientDb } from "@/lib/firebase/client";
 import { saleStatusLabel } from "@/lib/sales/labels";
-import { startOfDay, summarizeSales, type PanelSale } from "@/lib/sales/summary";
+import {
+  addDays,
+  defaultDay,
+  digestDays,
+  HISTORY_DAYS,
+  startOfDay,
+  summarizeSales,
+  type DayDigest,
+  type PanelSale,
+} from "@/lib/sales/summary";
+import { cn, formatMXN } from "@/lib/utils";
 import { effectiveSaleStatus, type InvoiceStatus, type SaleStatus } from "@/lib/sales/types";
 
 type State = { kind: "loading" } | { kind: "error" } | { kind: "ready"; sales: PanelSale[] };
@@ -26,18 +36,38 @@ interface SaleDoc {
 
 const HIGHLIGHT_MS = 2500;
 const timeFmt = new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit" });
+const shortDayFmt = new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short" });
+const longDayFmt = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long" });
 
-/** Seller ledger for today. Listens to Firestore; never polls pey. */
+/** "Hoy", "Ayer" or a short date, for the day picker. */
+function shortDayLabel(day: number, today: number): string {
+  if (day === today) return "Hoy";
+  if (day === addDays(today, -1)) return "Ayer";
+  return shortDayFmt.format(day);
+}
+
+/** Heading for the selected day: "Hoy, domingo 13 de diciembre". */
+function longDayLabel(day: number, today: number): string {
+  const date = longDayFmt.format(day);
+  if (day === today) return `Hoy, ${date}`;
+  if (day === addDays(today, -1)) return `Ayer, ${date}`;
+  return date.charAt(0).toUpperCase() + date.slice(1);
+}
+
+/** Seller ledger by day (last HISTORY_DAYS days). Listens to Firestore; never polls pey. */
 export function LivePanel() {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [now, setNow] = useState<number | null>(null);
+  /** Day the seller picked; null follows the default (today, or the latest day with sales). */
+  const [pickedDay, setPickedDay] = useState<number | null>(null);
   const [highlighted, setHighlighted] = useState<ReadonlySet<string>>(new Set());
   const [announcement, setAnnouncement] = useState("");
   const seen = useRef<Map<string, SaleStatus>>(new Map());
   const timers = useRef<number[]>([]);
 
   useEffect(() => {
-    const since = Timestamp.fromMillis(startOfDay(Date.now()));
+    // Single-field range on createdAt: Firestore's automatic index covers it, no composite index needed.
+    const since = Timestamp.fromMillis(addDays(startOfDay(Date.now()), -(HISTORY_DAYS - 1)));
     const q = query(collection(clientDb(), "sales"), where("createdAt", ">=", since), orderBy("createdAt", "desc"));
     const unsub = onSnapshot(
       q,
@@ -99,23 +129,44 @@ export function LivePanel() {
   }, []);
 
   const sales = state.kind === "ready" ? state.sales : null;
-  const clock = now ?? 0;
-  const summary = useMemo(() => (sales ? summarizeSales(sales, clock) : null), [sales, clock]);
+  const today = now === null ? null : startOfDay(now);
+  const days = useMemo(() => (sales && now !== null ? digestDays(sales, now) : null), [sales, now]);
 
-  if (state.kind === "loading") {
+  if (state.kind === "loading" || (state.kind === "ready" && (today === null || !days))) {
     return (
       <p role="status" className="py-12 text-center text-muted-foreground">
         Cargando ventas…
       </p>
     );
   }
-  if (state.kind === "error" || !sales || !summary) {
+  if (state.kind === "error" || !sales || !days || today === null || now === null) {
     return (
       <p role="alert" className="rounded-lg border border-alert bg-sheet px-4 py-6 text-center">
         No pudimos cargar tus ventas. Revisa tu conexión y recarga la página.
       </p>
     );
   }
+
+  const autoDay = defaultDay(
+    days.map((d) => d.day),
+    today,
+  );
+  // A picked day can fall out of the window at midnight; fall back to the default then.
+  const selectedDay =
+    pickedDay !== null && (pickedDay === today || days.some((d) => d.day === pickedDay)) ? pickedDay : autoDay;
+  const selected: DayDigest = days.find((d) => d.day === selectedDay) ?? {
+    day: selectedDay,
+    sales: [],
+    summary: summarizeSales([], now),
+  };
+  // Picker: today always first (so the seller can come back to it), then every day with sales.
+  const pickerDays: DayDigest[] = days.some((d) => d.day === today)
+    ? days
+    : [{ day: today, sales: [], summary: summarizeSales([], now) }, ...days];
+  const showingFallback = pickedDay === null && selectedDay !== today;
+  const isToday = selectedDay === today;
+  const dayName = longDayLabel(selectedDay, today);
+  const summary = selected.summary;
 
   const { alerts } = summary;
   const hasAlerts = alerts.mismatch.length + alerts.extraPayments.length + alerts.invoiceFailed.length > 0;
@@ -126,10 +177,79 @@ export function LivePanel() {
         {announcement}
       </p>
 
-      <section aria-label="Resumen del día" className="grid gap-3 sm:grid-cols-3">
-        <KpiCard label="Cobrado" amount={summary.paid.amount} count={summary.paid.count} tone="paid" />
-        <KpiCard label="Pendiente" amount={summary.pending.amount} count={summary.pending.count} tone="pending" />
-        <KpiCard label="Vencido" amount={summary.expired.amount} count={summary.expired.count} tone="expired" />
+      {pickerDays.length > 1 ? (
+        <nav aria-label={`Días con ventas (últimos ${HISTORY_DAYS} días)`} className="-mx-1 overflow-x-auto px-1 pb-1">
+          <ul className="flex gap-2">
+            {pickerDays.map((d) => {
+              const active = d.day === selectedDay;
+              const alertCount =
+                d.summary.alerts.mismatch.length +
+                d.summary.alerts.extraPayments.length +
+                d.summary.alerts.invoiceFailed.length;
+              return (
+                <li key={d.day} className="shrink-0">
+                  <button
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setPickedDay(d.day)}
+                    className={cn(
+                      "flex min-h-11 min-w-28 flex-col items-start rounded-lg border px-3 py-2 text-left outline-none transition-colors",
+                      "focus-visible:ring-[3px] focus-visible:ring-ring motion-reduce:transition-none",
+                      active ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted/60",
+                    )}
+                  >
+                    <span className="text-sm font-semibold">{shortDayLabel(d.day, today)}</span>
+                    <span className={cn("text-sm", active ? "text-primary-foreground/85" : "text-muted-foreground")}>
+                      {d.summary.total === 0 ? "Sin ventas" : `${formatMXN(d.summary.paid.amount)} cobrado`}
+                    </span>
+                    {alertCount > 0 ? (
+                      <span
+                        className={cn(
+                          "mt-0.5 inline-flex items-center gap-1 text-xs font-semibold",
+                          active ? "text-primary-foreground" : "text-alert",
+                        )}
+                      >
+                        <TriangleAlert aria-hidden className="size-3.5" />
+                        {alertCount === 1 ? "1 alerta" : `${alertCount} alertas`}
+                      </span>
+                    ) : null}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      ) : null}
+
+      <div className="flex flex-col gap-1">
+        <h2 className="flex items-center gap-2 text-xl font-semibold">
+          <CalendarDays aria-hidden className="size-5 text-muted-foreground" />
+          {dayName}
+        </h2>
+        {showingFallback ? (
+          <p className="text-sm text-muted-foreground">
+            Hoy aún no hay ventas, así que te mostramos el último día con ventas. Cuando registres una, el panel
+            cambia a hoy.
+          </p>
+        ) : null}
+      </div>
+
+      <section aria-label={`Resumen: ${dayName}`} className="flex flex-col gap-3">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <KpiCard label="Cobrado" amount={summary.paid.amount} count={summary.paid.count} tone="paid" />
+          <KpiCard label="Pendiente" amount={summary.pending.amount} count={summary.pending.count} tone="pending" />
+          <KpiCard label="Vencido" amount={summary.expired.amount} count={summary.expired.count} tone="expired" />
+        </div>
+        {summary.total > 0 ? (
+          <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+            <Fact label="Ventas" value={summary.total} />
+            <Fact label="Facturas enviadas" value={summary.invoices.issued} />
+            <Fact label="Facturas con error" value={summary.invoices.failed} warn />
+            <Fact label="Pagadas sin factura pedida" value={summary.invoices.notRequested} />
+            <Fact label="Monto distinto" value={alerts.mismatch.length} warn />
+            <Fact label="Pagos repetidos" value={alerts.extraPayments.length} warn />
+          </dl>
+        ) : null}
       </section>
 
       {hasAlerts ? (
@@ -154,38 +274,54 @@ export function LivePanel() {
         </section>
       ) : null}
 
-      {sales.length === 0 ? (
+      {selected.sales.length === 0 ? (
         <EmptyState
           icon={Receipt}
-          title="Aún no hay ventas hoy"
-          description="Registra una venta para generar su cobro CoDi. Cuando tu cliente pague, aparecerá aquí como pagada."
+          title={isToday ? "Aún no hay ventas hoy" : "Este día no tuvo ventas"}
+          description={
+            isToday
+              ? "Registra una venta para generar su cobro CoDi. Cuando tu cliente pague, aparecerá aquí como pagada."
+              : "Elige otro día para ver sus ventas."
+          }
         />
       ) : (
-        <section aria-label="Ventas de hoy" className="@container overflow-hidden rounded-lg border bg-card">
+        <section aria-label={`Ventas: ${dayName}`} className="@container overflow-hidden rounded-lg border bg-card">
           <ul>
-            {sales.map((s) => (
-              <SaleRow
-                key={s.id}
-                highlight={highlighted.has(s.id)}
-                sale={{
-                  id: s.id,
-                  concept: s.concept,
-                  numRef: s.numRef,
-                  amount: s.amount,
-                  status: now === null ? s.status : effectiveSaleStatus(s.status, s.expiresAt, now),
-                  invoice: s.invoice,
-                  invoiceEmailError: s.invoiceEmailError,
-                  time: timeFmt.format(s.createdAt),
-                  href: `/cobro/${s.id}`,
-                  // Only while the QR can still be paid: an expired QR needs a new charge.
-                  verifiable: now !== null && effectiveSaleStatus(s.status, s.expiresAt, now) === "PENDING",
-                }}
-              />
-            ))}
+            {selected.sales.map((s) => {
+              const status = effectiveSaleStatus(s.status, s.expiresAt, now);
+              return (
+                <SaleRow
+                  key={s.id}
+                  highlight={highlighted.has(s.id)}
+                  sale={{
+                    id: s.id,
+                    concept: s.concept,
+                    numRef: s.numRef,
+                    amount: s.amount,
+                    status,
+                    invoice: s.invoice,
+                    invoiceEmailError: s.invoiceEmailError,
+                    time: timeFmt.format(s.createdAt),
+                    href: `/cobro/${s.id}`,
+                    // Only while the QR can still be paid: an expired QR needs a new charge.
+                    verifiable: status === "PENDING",
+                  }}
+                />
+              );
+            })}
           </ul>
         </section>
       )}
     </>
+  );
+}
+
+function Fact({ label, value, warn = false }: { label: string; value: number; warn?: boolean }) {
+  return (
+    <div className="flex items-baseline gap-1.5">
+      <dt className="text-muted-foreground">{label}:</dt>
+      <dd className={cn("font-semibold", warn && value > 0 && "text-alert")}>{value}</dd>
+    </div>
   );
 }
 
