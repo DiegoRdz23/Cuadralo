@@ -4,6 +4,20 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-14 CDMX (madrugada) · cloud · Ventas por semana y por mes (rama `diego/historial-semana-mes`)
+
+**Quedó (en PR, sin fusionar)**
+- `/panel`: arriba del selector de días hay un interruptor **Día / Semana / Mes** con el mismo estilo de relieve. Semana va de lunes a domingo; se listan las últimas 5 semanas y los últimos 3 meses (los días siguen siendo 30).
+- Cada semana o mes muestra lo mismo que un día, sumado: cobrado, pendiente, vencido, ventas, facturas, alertas y la lista; en la lista cada venta dice su día además de la hora.
+- Si la semana o el mes actual no tiene ventas, el panel abre en la última que sí tuvo, igual que con los días.
+- La consulta de Firestore es la misma (solo empieza antes, al inicio del mes de hace dos meses), así que el índice `createdBy` + `createdAt` que ya existe la cubre: **sin índice nuevo ni cambio de reglas**.
+- Lógica en `src/lib/sales/summary.ts` (`periodStart`, `addPeriods`, `digestPeriods`, `defaultPeriod`, `panelHistoryStart`); tests nuevos, también corridos con `TZ=America/Monterrey` y `TZ=Pacific/Auckland`.
+- Verificación: lint ✅, typecheck ✅, test ✅ (140; los 9 de reglas se saltan sin emulador), build ✅.
+
+**Falta:** verlo en el preview con la cuenta demo (el agente cloud no entra al panel con sesión).
+
+---
+
 ## 2026-12-14 CDMX (madrugada) · cloud · Reenviar sin acción en el ejemplo (rama `diego/reenviar-demo`)
 
 **Quedó (en PR, sin fusionar)**

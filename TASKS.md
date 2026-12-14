@@ -88,6 +88,7 @@ Ambos hacen de todo, pero **cada archivo tiene un solo dueño**. Si necesitas un
 **Silvestre** (desde las 12:00 también dueño de la UI de Diego)
 - [ ] (diego) **Historial de ventas por día** (13 dic se asignó a Silvestre; 14 dic Diego lo pasó a su carril): poder ver las ventas de días anteriores en el panel, no solo las de hoy, con un resumen de lo importante de cada día: total cobrado, pendiente y vencido, número de ventas, facturas fallidas o sin pedir, y pagos extra o con monto distinto. [Alcance de "lo importante" por confirmar con Diego.]
   - 14 dic (cloud): hecho en la rama `diego/historial-por-dia` (PR abierto, sin fusionar): selector de días (últimos 30), resumen por día y el panel abre en el último día con ventas si hoy no hay. Falta revisarlo en el preview con la cuenta demo.
+  - 14 dic (cloud): filtro por semana y por mes en el panel (pedido de Diego), rama `diego/historial-semana-mes` (PR abierto, sin fusionar).
 - [ ] (silvestre) `silvestre/h9-a11y` (adelantado al jue 10: PR 23 para `/cobro` y panel, PR de formularios y `/factura`; falta la prueba en celular): crítica de diseño + a11y WCAG 2.1 AA de `/cobro`, `/panel`, formularios, `/panel/mesa` y `/factura` sobre capturas reales (contraste, foco, toque ≥ 44 px, estados no solo por color, QR ≥ 280 px, monto legible en video). Arreglar todo lo alto antes de congelar (mar 15, 15:00); anotar en `docs/design/a11y-review-h9.md`.
 - [ ] (silvestre) Prueba en celular (Android e iOS si se puede) de `/cobro`, `/factura` y `/ayuda/codi`; bugs a `STATUS.md`.
 

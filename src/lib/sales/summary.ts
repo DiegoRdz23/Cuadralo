@@ -79,9 +79,6 @@ export function startOfDay(now: number): number {
   return d.getTime();
 }
 
-/** How far back the panel lists days (sales older than this are not loaded). */
-export const HISTORY_DAYS = 30;
-
 /** Local midnight `n` calendar days after `dayStart` (negative goes back). */
 export function addDays(dayStart: number, n: number): number {
   const d = new Date(dayStart);
@@ -90,37 +87,93 @@ export function addDays(dayStart: number, n: number): number {
   return d.getTime();
 }
 
-export interface DayDigest {
-  /** Local midnight of the day. */
-  day: number;
-  /** That day's sales, newest first. */
+/** How the panel groups sales: by calendar day, week (Monday to Sunday) or month. */
+export type PeriodUnit = "day" | "week" | "month";
+
+/** How many periods back the panel lists, per unit (the current one included). */
+export const HISTORY_PERIODS: Record<PeriodUnit, number> = { day: 30, week: 5, month: 3 };
+
+/** Local midnight of the Monday that starts the week of `t`. */
+export function startOfWeek(t: number): number {
+  const d = new Date(startOfDay(t));
+  const sinceMonday = (d.getDay() + 6) % 7;
+  return addDays(d.getTime(), -sinceMonday);
+}
+
+/** Local midnight of the first day of the month of `t`. */
+export function startOfMonth(t: number): number {
+  const d = new Date(t);
+  d.setDate(1);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+/** Start of the day, week or month that holds `t`. */
+export function periodStart(t: number, unit: PeriodUnit): number {
+  if (unit === "week") return startOfWeek(t);
+  if (unit === "month") return startOfMonth(t);
+  return startOfDay(t);
+}
+
+/** Start of the period `n` periods after the one starting at `start` (negative goes back). */
+export function addPeriods(start: number, n: number, unit: PeriodUnit): number {
+  if (unit === "week") return addDays(start, 7 * n);
+  if (unit === "month") {
+    const d = new Date(start);
+    d.setDate(1);
+    d.setMonth(d.getMonth() + n);
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+  }
+  return addDays(start, n);
+}
+
+/** Oldest period start the panel lists for `unit`. */
+export function historyStart(now: number, unit: PeriodUnit): number {
+  return addPeriods(periodStart(now, unit), -(HISTORY_PERIODS[unit] - 1), unit);
+}
+
+/** Oldest sale the panel loads: enough for every unit's history. */
+export function panelHistoryStart(now: number): number {
+  return Math.min(historyStart(now, "day"), historyStart(now, "week"), historyStart(now, "month"));
+}
+
+export interface PeriodDigest {
+  /** Local midnight that starts the day, week or month. */
+  start: number;
+  /** That period's sales, newest first. */
   sales: PanelSale[];
   summary: DaySummary;
 }
 
-/** Groups sales by the local day they were created, newest day first; days without sales are left out. */
-export function digestDays(sales: PanelSale[], now: number): DayDigest[] {
-  const byDay = new Map<number, PanelSale[]>();
+/**
+ * Groups sales by the local day, week or month they were created, newest period first.
+ * Periods without sales and sales older than the unit's history are left out.
+ */
+export function digestPeriods(sales: PanelSale[], now: number, unit: PeriodUnit): PeriodDigest[] {
+  const oldest = historyStart(now, unit);
+  const byPeriod = new Map<number, PanelSale[]>();
   for (const s of sales) {
-    const day = startOfDay(s.createdAt);
-    const list = byDay.get(day);
+    if (s.createdAt < oldest) continue;
+    const start = periodStart(s.createdAt, unit);
+    const list = byPeriod.get(start);
     if (list) list.push(s);
-    else byDay.set(day, [s]);
+    else byPeriod.set(start, [s]);
   }
-  return [...byDay.entries()]
+  return [...byPeriod.entries()]
     .sort(([a], [b]) => b - a)
-    .map(([day, list]) => {
+    .map(([start, list]) => {
       const sorted = [...list].sort((a, b) => b.createdAt - a.createdAt);
-      return { day, sales: sorted, summary: summarizeSales(sorted, now) };
+      return { start, sales: sorted, summary: summarizeSales(sorted, now) };
     });
 }
 
 /**
- * Day the panel opens on: today when it has sales, otherwise the latest day that does,
- * so the panel is not empty on a quiet day. Today when there is no history at all.
+ * Period the panel opens on: the current one when it has sales, otherwise the latest one that does,
+ * so the panel is not empty on a quiet day. The current one when there is no history at all.
  */
-export function defaultDay(daysWithSales: number[], today: number): number {
-  if (daysWithSales.includes(today)) return today;
-  const past = daysWithSales.filter((d) => d < today);
-  return past.length ? Math.max(...past) : today;
+export function defaultPeriod(periodsWithSales: number[], current: number): number {
+  if (periodsWithSales.includes(current)) return current;
+  const past = periodsWithSales.filter((d) => d < current);
+  return past.length ? Math.max(...past) : current;
 }
