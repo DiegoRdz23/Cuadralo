@@ -12,6 +12,7 @@ Una entrada por sesión, la más reciente arriba.
 - Panel: `<InvoiceActions>` en cada venta: "Reintentar factura" si `FAILED`; PDF y XML si `ISSUED`; aviso si el correo de la factura falló (`emailError`).
 - `THIRD_PARTY.md`: código previo "Ninguno" (no se usó el C# de Silvestre). La postulación se movió al mar 15, 23:59 (dicho por Diego).
 - `TASKS.md`: tarea nueva para Silvestre, historial de ventas por día con resumen.
+- Congelar código pasa al **mar 15, 15:00** (aprobado por Diego el 13 dic), con este orden: terminar funcionamiento → pulir UI (colores, animaciones, logos) → repetir pruebas pendientes en producción → congelar, video y envío (mar 15, 20:00).
 
 **Falta:** probar en producción el ciclo de Modo B, "Reintentar factura" y la descarga de PDF/XML; hasta entonces siguen las marcas `[PENDIENTE]` en los entregables.
 

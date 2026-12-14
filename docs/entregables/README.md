@@ -6,7 +6,7 @@ Borradores de lo que se sube a **pey.build** (sección 10 de https://hackatonmex
 
 | Qué | Cuándo |
 |---|---|
-| **Cierre de postulación** (nombre, descripción breve, categoría, integrantes). Después la lista de integrantes se congela y solo puede reducirse | **10 dic 2026, 23:59** |
+| **Cierre de postulación** (nombre, descripción breve, categoría, integrantes). Después la lista de integrantes se congela y solo puede reducirse | **15 dic 2026, 23:59** (se movió del 10 dic) |
 | **Cierre de entrega**, sin entregas tardías (se movió del sáb 12) | **mar 15 dic 2026, 23:59** |
 | Resultados | ‹por confirmar: antes eran el 14 dic, ya no cuadra con la entrega del 15› |
 | Demo, video y repo en línea al menos hasta resultados; se recomienda hasta | 31 ene 2027 |

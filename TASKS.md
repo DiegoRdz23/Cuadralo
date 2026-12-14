@@ -6,7 +6,7 @@ Marca con tu nombre antes de empezar: `- [ ] (diego) …` / `- [ ] (silvestre) �
 
 ## Reparto v2 · mar 8 (noche) → mar 15 (Diego + Silvestre)
 
-**Fechas duras (CDMX):** postulación **mar 15, 23:59** (se movió del jue 10, dicho por Diego el 13 dic) · entrega **mar 15, 23:59**, sin tardías (se movió del sáb 12). Congelar código **lun 14, 18:00**; enviar **mar 15, 20:00**.
+**Fechas duras (CDMX):** postulación **mar 15, 23:59** (se movió del jue 10, dicho por Diego el 13 dic) · entrega **mar 15, 23:59**, sin tardías (se movió del sáb 12). Congelar código **mar 15, 15:00** (se movió del lun 14, 18:00; dicho por Diego el 13 dic); enviar **mar 15, 20:00**.
 
 ### Ya quedó (al mar 8, 8 PM)
 - [x] Cobro CoDi real con pey, webhook → "Pagada" en vivo, vencimiento, reabrir QR desde el panel (PRs 10–14, 16).
@@ -69,18 +69,24 @@ Ambos hacen de todo, pero **cada archivo tiene un solo dueño**. Si necesitas un
 - [ ] (silvestre) Terminar y fusionar H7. Si no sale hoy a las 23:59, se recorta y se borra de los entregables (decide Diego).
 - [x] (silvestre) `silvestre/e2e-smoke`: e2e de rutas públicas (`/cobro/inexistente` y `/factura/token-falso` con mensaje claro), guard del panel (sin sesión → `/login`), `/login` con `ring-ring` sólido; `shots` con todas las pantallas (incluye `/panel/mesa` y `/factura/[token]`).
 
-### Vie 11 → lun 14 · calidad, video y entregables · 🧊 congelar código lun 14, 18:00
+### Vie 11 → mar 15 · calidad, video y entregables · 🧊 congelar código mar 15, 15:00
+
+**Orden hasta el congelamiento** (plan de Diego, 13 dic):
+1. Terminar el funcionamiento completo de la app.
+2. Pulir la UI: colores, animaciones, logos (ver la tarea de UI/UX abajo).
+3. Repetir en producción todas las pruebas pendientes: "Verificar pago" contra pey real, una venta de mesa completa hasta la factura, "Reintentar factura" y descarga de PDF/XML. Quitar las `[PENDIENTE]` que pasen.
+4. Congelar (mar 15, 15:00), grabar el video y enviar (mar 15, 20:00).
 
 **Diego**
 - [ ] (diego) `diego/h10-entregables`: quitar `[PENDIENTE]` y `‹…›` de `descripcion.md` y `TESTING.md` según lo que sí funcione; `node docs/entregables/count-words.mjs` (≤ 500 / ≤ 1000); copiar `TESTING.md` y `THIRD_PARTY.md` a la raíz; revisar `THIRD_PARTY.md` contra `package.json`.
   - 10 dic (cloud): borradores actualizados tras los PRs 19–24; quedan marcados "Verificar pago" contra pey real, botón "Reintentar factura", link de factura en `/cobro`, `DEMO_MODE`, repo, video y la pregunta del código en C#. Falta copiar `TESTING.md` y `THIRD_PARTY.md` a la raíz al cerrar.
-- [ ] (sin asignar) **Pulir el UI/UX de la app antes de la entrega**: pasada visual de landing, `/login`, `/panel`, nueva venta, `/panel/mesa`, `/cobro/[id]` y `/factura/[token]` (jerarquía, espaciado, copy, estados vacíos y de carga, celular), sobre capturas reales con `npm run shots` y `design:design-critique`. Respetar los dueños de archivos de arriba.
+- [ ] (sin asignar) **Pulir el UI/UX de la app antes del congelamiento (mar 15, 15:00)**, después de terminar el funcionamiento: colores, animaciones y logos, más una pasada visual de landing, `/login`, `/panel`, nueva venta, `/panel/mesa`, `/cobro/[id]` y `/factura/[token]` (jerarquía, espaciado, copy, estados vacíos y de carga, celular), sobre capturas reales con `npm run shots` y `design:design-critique`. Respetar los dueños de archivos de arriba.
 - [ ] (diego) Grabar el video (≤ 3 min, meta 2:45): problema → cobro CoDi real → "Pagada" en vivo + factura. Silvestre paga el QR en cámara.
 - [ ] (diego) Decidir visibilidad del repo (propuesta: público el 15, tras revisar secretos).
 
 **Silvestre** (desde las 12:00 también dueño de la UI de Diego)
 - [ ] (silvestre) **Historial de ventas por día** (asignado 13 dic por Diego): poder ver las ventas de días anteriores en el panel, no solo las de hoy (selector de fecha o lista por día), con un resumen de lo importante de cada día: total cobrado, pendiente y vencido, número de ventas, facturas fallidas o sin pedir, y pagos extra o con monto distinto. Reusar `src/lib/sales/summary.ts` (pedirle a Diego lo que toque de su carril). [Alcance de "lo importante" por confirmar con Diego.]
-- [ ] (silvestre) `silvestre/h9-a11y` (adelantado al jue 10: PR 23 para `/cobro` y panel, PR de formularios y `/factura`; falta la prueba en celular): crítica de diseño + a11y WCAG 2.1 AA de `/cobro`, `/panel`, formularios, `/panel/mesa` y `/factura` sobre capturas reales (contraste, foco, toque ≥ 44 px, estados no solo por color, QR ≥ 280 px, monto legible en video). Arreglar todo lo alto antes de congelar (lun 14, 18:00); anotar en `docs/design/a11y-review-h9.md`.
+- [ ] (silvestre) `silvestre/h9-a11y` (adelantado al jue 10: PR 23 para `/cobro` y panel, PR de formularios y `/factura`; falta la prueba en celular): crítica de diseño + a11y WCAG 2.1 AA de `/cobro`, `/panel`, formularios, `/panel/mesa` y `/factura` sobre capturas reales (contraste, foco, toque ≥ 44 px, estados no solo por color, QR ≥ 280 px, monto legible en video). Arreglar todo lo alto antes de congelar (mar 15, 15:00); anotar en `docs/design/a11y-review-h9.md`.
 - [ ] (silvestre) Prueba en celular (Android e iOS si se puede) de `/cobro`, `/factura` y `/ayuda/codi`; bugs a `STATUS.md`.
 
 ### Mar 15 · margen y entrega · ⚠️ 23:59
