@@ -124,7 +124,8 @@ Ambos hacen de todo, pero **cada archivo tiene un solo dueño**. Si necesitas un
 - [x] (cloud) `POST /api/sales` (zod, `reserveNumRef`, `POST /codi/qr`, `sales` + `publicSales`)
 - [x] (cloud) `/login`, guard del panel, `/panel/ventas/nueva` y `/cobro/[saleId]` con QR desde `qrString`
 - [x] (cloud) `firestore.rules`
-- [ ] (Diego) Publicar `firestore.rules` en Firebase (consola → Firestore → Reglas)
+- [x] (cloud) `firestore.rules`: `sales` solo para la cuenta que la creó + índice `createdBy`/`createdAt` + pruebas con emulador (`npm run test:rules`)
+- [ ] (Diego) Publicar reglas **e índice** en Firebase: `firebase deploy --only firestore:rules,firestore:indexes` (esperar a que el índice diga "Habilitado" antes de probar el panel)
 - [ ] (Diego) Crear tienda en pey y cargar `PEY_API_KEY` (Secret) en Vercel; opcional `SELLER_EMAILS`
 - [ ] (Diego/local) Prueba real: venta de $0.01 → QR escaneable en `/cobro/[id]`
 

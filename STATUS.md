@@ -4,6 +4,19 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-13 CDMX (noche) · cloud · Reglas de Firestore (rama `diego/reglas-firestore`)
+
+**Quedó (en PR, sin fusionar)**
+- `sales`: antes cualquier cuenta con sesión podía leer todas las ventas (RFC, razón social, correo). Ahora solo la cuenta que creó la venta (`createdBy`). `publicSales` sigue legible por id y sin listar; lo demás sigue cerrado.
+- `/panel` consulta `createdBy == uid` + rango de `createdAt` (`panelSalesQuery`). Necesita el índice compuesto nuevo de `firestore.indexes.json`.
+- `verify`, `invoice/retry` e `invoice/download` responden 404 si la venta es de otra cuenta (`requireOwnSale`).
+- Pruebas de reglas con emulador (`npm run test:rules`, 9) y de `isSaleOwner`. Con las reglas viejas fallan 2.
+- Verificación: lint ✅, typecheck ✅, test ✅ (126 + 9 de reglas), build ✅.
+
+**Falta:** Diego publica reglas e índice (`firebase deploy --only firestore:rules,firestore:indexes`) y prueba login demo, panel con historial, `/cobro` y `/factura`. Cada cuenta ve solo sus ventas: la cuenta demo no ve las que se hicieron con otra cuenta.
+
+---
+
 ## 2026-12-14 CDMX (madrugada) · cloud · Pulido visual (rama `diego/pulido-ui`)
 
 **Quedó (en PR 28, sin fusionar; el PR 27 ya entró a main y esta rama ya lo incluye)**

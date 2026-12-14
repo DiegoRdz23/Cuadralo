@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { requireOwnSale } from "@/lib/auth/sale-owner";
 import { AuthError, requireSeller } from "@/lib/auth/seller";
 import { getInvoiceDownloadUrl, InvoiceProviderError } from "@/lib/invoices";
 
@@ -14,11 +15,12 @@ const bodySchema = z.object({ format: z.enum(["pdf", "xml"]) });
  */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
-    await requireSeller(req);
+    const { id } = await ctx.params;
+    const seller = await requireSeller(req);
+    await requireOwnSale(id, seller.uid);
     const parsed = bodySchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return fail(400, "INVALID_INPUT", "Elige PDF o XML.");
 
-    const { id } = await ctx.params;
     const res = await getInvoiceDownloadUrl(id, parsed.data.format);
     if (!res.ok) {
       return res.reason === "NOT_FOUND"
@@ -27,7 +29,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     }
     return Response.json({ url: res.url, expiresAt: res.expiresAt });
   } catch (e) {
-    if (e instanceof AuthError) return fail(e.status, "UNAUTHORIZED", e.message);
+    if (e instanceof AuthError) return fail(e.status, e.status === 404 ? "NOT_FOUND" : "UNAUTHORIZED", e.message);
     if (e instanceof InvoiceProviderError) {
       console.error("invoice download failed", { status: e.status, code: e.code, logId: e.logId });
       return fail(502, "PROVIDER_ERROR", e.userMessage);

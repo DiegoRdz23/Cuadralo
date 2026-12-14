@@ -45,3 +45,7 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /artifacts/
+
+# Firebase emulator logs (npm run test:rules)
+firestore-debug.log
+firebase-debug.log

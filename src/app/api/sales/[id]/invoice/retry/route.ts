@@ -1,3 +1,4 @@
+import { requireOwnSale } from "@/lib/auth/sale-owner";
 import { AuthError, requireSeller } from "@/lib/auth/seller";
 import { issueInvoiceForSale } from "@/lib/invoices";
 
@@ -14,15 +15,16 @@ const SKIP_MESSAGES: Record<string, [number, string]> = {
 
 /** POST /api/sales/[id]/invoice/retry → "Reintentar factura" from the panel. */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const { id } = await ctx.params;
   try {
-    await requireSeller(req);
+    const seller = await requireSeller(req);
+    await requireOwnSale(id, seller.uid);
   } catch (e) {
-    if (e instanceof AuthError) return fail(e.status, "UNAUTHORIZED", e.message);
+    if (e instanceof AuthError) return fail(e.status, e.status === 404 ? "NOT_FOUND" : "UNAUTHORIZED", e.message);
     console.error("invoice retry auth failed", { name: e instanceof Error ? e.name : "unknown" });
     return fail(500, "INTERNAL", "No pudimos verificar tu sesión. Inténtalo de nuevo.");
   }
 
-  const { id } = await ctx.params;
   const result = await issueInvoiceForSale(id);
 
   const skip = SKIP_MESSAGES[result.outcome];
