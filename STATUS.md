@@ -4,6 +4,15 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-14 CDMX (madrugada) · cloud · Estilo suave (rama `diego/estilo-suave`)
+
+**Quedó (en PR, sin fusionar)**
+- Diego eligió la dirección "Suave" de los tres mockups, con la fuente y los colores de su sistema de diseño v1.0: Inter y Plus Jakarta Sans; Deep Navy, Electric Teal, Fresh Green, Slate y Off-White.
+- Tarjetas, KPIs, encabezado del panel y cajas de `/cobro`, `/factura`, mesa y ayuda ahora salen del fondo con sombra doble; botones y campos más redondos; botón principal con el degradado del logo en tonos que pasan contraste.
+- No se tocaron las filas de ventas (`sale-row.tsx`) ni la vista previa del libro en inicio. No se agregó nada de lo que Diego tachó (menú lateral, estatus SAT, alertas de error, botón "Timbrar factura").
+
+---
+
 ## 2026-12-14 CDMX (madrugada) · cloud · Relieve y logo oficial (rama `diego/relieve-logo`)
 
 **Quedó (en PR, sin fusionar)**

@@ -22,7 +22,7 @@ export function InvoiceRequestLink({ token, className }: { token: string; classN
   return (
     <section
       aria-labelledby="invoice-request-title"
-      className={cn("flex w-full flex-col items-center gap-4 rounded-xl border bg-sheet px-6 py-6 text-center", className)}
+      className={cn("flex w-full flex-col items-center gap-4 rounded-2xl bg-sheet shadow-sheet px-6 py-6 text-center", className)}
     >
       <div className="flex flex-col items-center gap-1">
         <FileText aria-hidden className="size-8 text-ink" />

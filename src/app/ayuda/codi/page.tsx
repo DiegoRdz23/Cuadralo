@@ -167,7 +167,7 @@ export default function AyudaCodiPage() {
             Los menús cambian con cada versión de la app. Si no lo encuentras, busca “CoDi” dentro de tu app o pregunta
             a tu banco.
           </p>
-          <ul className="mt-4 divide-y divide-grid rounded-lg border bg-sheet">
+          <ul className="mt-4 divide-y divide-grid rounded-xl bg-sheet shadow-sheet">
             {banks.map((b) => (
               <li key={b.bank} className="grid gap-1 px-5 py-4 sm:grid-cols-[7rem_1fr_11rem] sm:gap-4">
                 <p className="font-semibold">{b.bank}</p>
@@ -188,7 +188,7 @@ export default function AyudaCodiPage() {
           <h2 id="preguntas" className="text-[25px] font-bold">
             Preguntas frecuentes
           </h2>
-          <dl className="mt-4 divide-y divide-grid rounded-lg border bg-sheet">
+          <dl className="mt-4 divide-y divide-grid rounded-xl bg-sheet shadow-sheet">
             {faqs.map((f) => (
               <div key={f.q} className="px-5 py-4">
                 <dt className="font-semibold">{f.q}</dt>
@@ -211,7 +211,7 @@ export default function AyudaCodiPage() {
           </dl>
         </section>
 
-        <aside className="mt-8 flex gap-3 rounded-lg border bg-sheet p-5">
+        <aside className="mt-8 flex gap-3 rounded-xl bg-sheet shadow-sheet p-5">
           <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-ink" />
           <p className="leading-relaxed">
             ¿Tu app no te deja pagar? Lo más común es que CoDi aún no esté activo en tu cuenta. Pide al negocio otra forma

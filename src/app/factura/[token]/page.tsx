@@ -11,7 +11,7 @@ export const metadata = { title: "Pide tu factura · Cuádralo", robots: { index
 
 function Message({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div role="status" className="flex flex-col items-center gap-2 rounded-xl border bg-sheet px-6 py-10 text-center">
+    <div role="status" className="flex flex-col items-center gap-2 rounded-2xl bg-sheet shadow-sheet px-6 py-10 text-center">
       <p className="text-xl font-semibold">{title}</p>
       <p className="text-muted-foreground">{children}</p>
     </div>

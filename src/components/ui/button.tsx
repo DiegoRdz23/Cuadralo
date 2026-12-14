@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
   [
-    "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold outline-none select-none",
+    "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold outline-none select-none",
     "transition-[color,background-color,border-color,transform] duration-150 ease-out motion-reduce:transition-none",
     "active:translate-y-px motion-reduce:active:translate-y-0 disabled:shadow-none",
     "focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
@@ -18,11 +18,11 @@ const buttonVariants = cva(
       variant: {
         // Raised controls: a soft shadow that disappears into a pressed inset while held.
         default:
-          "bg-primary text-primary-foreground shadow-[var(--shadow-raise)] hover:bg-[var(--c-ink-hover)] active:shadow-[var(--shadow-press)]",
+          "bg-[image:var(--gradient-primary)] text-white shadow-[var(--shadow-raise)] hover:brightness-110 active:shadow-[var(--shadow-press)]",
         destructive:
           "bg-destructive text-white shadow-[var(--shadow-raise)] hover:bg-destructive/90 active:shadow-[var(--shadow-press)]",
         outline:
-          "border border-grid bg-sheet text-ink shadow-[var(--shadow-raise-soft)] hover:border-ink/40 hover:bg-accent active:shadow-[var(--shadow-press)]",
+          "border border-white/70 bg-paper text-ink shadow-[var(--shadow-raise-soft)] hover:bg-sheet active:shadow-[var(--shadow-press)]",
         secondary:
           "bg-secondary text-secondary-foreground shadow-[var(--shadow-raise-soft)] hover:bg-secondary/80 active:shadow-[var(--shadow-press)]",
         ghost: "hover:bg-accent hover:text-accent-foreground",
@@ -30,8 +30,8 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-11 px-4 py-2 has-[>svg]:px-3",
-        sm: "h-9 gap-1.5 rounded-md px-3",
-        lg: "h-12 rounded-md px-6 text-base",
+        sm: "h-9 gap-1.5 rounded-lg px-3",
+        lg: "h-12 rounded-xl px-6 text-base",
         icon: "size-11",
       },
     },

@@ -21,7 +21,7 @@ Ninguno. No se reutilizó código previo del equipo (tampoco el sistema de factu
 | **Firebase** (Google) | Authentication (correo y contraseña) y Cloud Firestore (estado en vivo) |
 | **Vercel** | Hosting y despliegue |
 | **GitHub Actions** | CI: lint, tipos, tests, build y smoke e2e en cada PR |
-| **Google Fonts** | Tipografía Schibsted Grotesk (SIL Open Font License 1.1), servida con `next/font` |
+| **Google Fonts** | Tipografías Inter y Plus Jakarta Sans (SIL Open Font License 1.1), servida con `next/font` |
 
 ## Librerías de producción
 

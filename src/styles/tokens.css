@@ -1,36 +1,40 @@
 /* Cuádralo design tokens. See docs/design/direction.md. */
 :root {
-  --c-ink: #12343b;
-  --c-paper: #f3f6f2;
-  --c-sheet: #ffffff;
-  --c-grid: #d3ded8;
-  --c-paid: #2fbf71;
-  --c-paid-ink: #17784a;
+  --c-ink: #0e243a; /* Deep Navy */
+  --c-paper: #eef2f7; /* soft base: raised surfaces and wells are drawn on it */
+  --c-sheet: #f8fafc; /* Off-White */
+  --c-grid: #dce3ec;
+  --c-paid: #10b981; /* Fresh Green */
+  --c-paid-ink: #047857; /* green text: 4.9:1 on paper */
   --c-pending: #f2b33d;
   --c-pending-ink: #7a5200;
   --c-alert: #c2372f;
-  --c-muted: #5b7072;
+  --c-muted: #56657a; /* Slate, darkened to pass 4.5:1 on paper and wells */
 
-  --shadow-sheet: 0 1px 0 var(--c-grid), 0 12px 24px -16px rgb(18 52 59 / 0.35);
+  --shadow-sheet: 8px 8px 18px rgb(14 36 58 / 0.1), -8px -8px 18px rgb(255 255 255 / 0.9);
   --grid-size: 16px;
   --duration-pay: 500ms;
   /* Ease-out with a short settle: used by the payment moment and press feedback. */
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
-  --c-ink-hover: #1c4952; /* primary hover: lighter ink instead of a translucent one */
+  --c-ink-hover: #1a3a5a; /* primary hover: lighter navy instead of a translucent one */
 
   /* Logo colors (from the official mark): wordmark navy and the cyan of the check frame. */
-  --c-brand-navy: #163359;
-  --c-brand-cyan: #03b1d4;
+  --c-brand-navy: #0e243a;
+  --c-brand-cyan: #00b4d8; /* Electric Teal: decoration only (2.2:1 on paper) */
+  --c-teal-ink: #0e7490; /* teal for text and fills under white text: 4.8:1 */
+
+  /* Primary actions: the logo's teal-to-green, in shades dark enough for white text. */
+  --gradient-primary: linear-gradient(135deg, var(--c-teal-ink), var(--c-paid-ink));
 
   /* Soft relief: raised controls sink when pressed; wells hold segmented choices. */
-  --c-well: #eaf0ec; /* muted-foreground text still passes 4.5:1 on it */
-  --shadow-raise: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 0 rgb(18 52 59 / 0.22), 0 4px 10px -4px rgb(18 52 59 / 0.35);
-  --shadow-raise-soft: 0 1px 0 rgb(18 52 59 / 0.1), 0 3px 8px -4px rgb(18 52 59 / 0.28);
-  --shadow-press: inset 0 2px 4px rgb(18 52 59 / 0.28);
-  --shadow-well: inset 0 1px 3px rgb(18 52 59 / 0.14), inset 0 -1px 0 rgb(255 255 255 / 0.7);
+  --c-well: #e4eaf1; /* muted-foreground text still passes 4.5:1 on it */
+  --shadow-raise: 4px 4px 10px rgb(14 36 58 / 0.2), -4px -4px 10px rgb(255 255 255 / 0.85);
+  --shadow-raise-soft: 3px 3px 8px rgb(14 36 58 / 0.12), -3px -3px 8px rgb(255 255 255 / 0.9);
+  --shadow-press: inset 3px 3px 6px rgb(14 36 58 / 0.25), inset -3px -3px 6px rgb(255 255 255 / 0.5);
+  --shadow-well: inset 3px 3px 8px rgb(14 36 58 / 0.12), inset -3px -3px 8px rgb(255 255 255 / 0.9);
 
   /* shadcn/ui semantic tokens mapped onto the brand palette */
-  --radius: 0.625rem;
+  --radius: 0.875rem;
   --background: var(--c-paper);
   --foreground: var(--c-ink);
   --card: var(--c-sheet);
@@ -39,14 +43,14 @@
   --popover-foreground: var(--c-ink);
   --primary: var(--c-ink);
   --primary-foreground: #ffffff;
-  --secondary: #e4ece7;
+  --secondary: #e4eaf1;
   --secondary-foreground: var(--c-ink);
-  --muted: #e4ece7;
+  --muted: #e4eaf1;
   --muted-foreground: var(--c-muted);
-  --accent: #e4ece7;
+  --accent: #e4eaf1;
   --accent-foreground: var(--c-ink);
   --destructive: var(--c-alert);
   --border: var(--c-grid);
-  --input: #748a81; /* form field border: 3.7:1 on white, 3.4:1 on paper (WCAG 1.4.11) */
-  --ring: #2b7a8a;
+  --input: #7a8aa0; /* form field border: 3.5:1 on white, 3.1:1 on paper (WCAG 1.4.11) */
+  --ring: var(--c-teal-ink);
 }

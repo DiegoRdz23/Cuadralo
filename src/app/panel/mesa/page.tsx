@@ -17,7 +17,7 @@ export default function TablePage() {
         <p className="text-muted-foreground">Cobra la cuenta con CoDi. La factura la pide tu cliente después, sin ticket ni portal.</p>
       </div>
       <TableSaleForm />
-      <section aria-labelledby="how" className="max-w-xl rounded-xl border bg-sheet p-5">
+      <section aria-labelledby="how" className="max-w-xl rounded-2xl bg-sheet shadow-sheet p-5">
         <h2 id="how" className="text-lg font-semibold">
           Cómo funciona
         </h2>

@@ -27,9 +27,14 @@ Pantallas clave para el video: `/cobro/[id]` (el QR y el instante del pago) y `/
 | `--c-muted` | `#5B7072` | Texto secundario (≥ 4.5:1 sobre paper) |
 
 ## Tipografía
-- **Schibsted Grotesk** (una sola familia, 400–800). Grotesca de periódico nórdico con buen peso en negritas; números claros. Cifras proporcionales: las tabulares de esta fuente también espacian puntos y comas y se ven de máquina de escribir; la alineación de montos se resuelve alineando a la derecha.
+- **Inter** para texto y **Plus Jakarta Sans** para titulares y montos grandes (sistema de diseño v1.0 del equipo, 14 dic 2026). Antes era Schibsted Grotesk.
 - Escala (1.25): 14 / 16 / 20 / 25 / 31 / 39 / 49 / 61 px. Cuerpo 16–18 px, interlineado 1.5. Titulares 700–800, tracking −0.02em.
 - Monto en `/cobro`: 61 px+ (móvil 49 px), 800.
+
+## Estilo suave (14 dic 2026)
+- Paleta del sistema v1.0: Deep Navy `#0E243A` (tinta), Electric Teal `#00B4D8` (solo decoración), Fresh Green `#10B981` (pagado), Slate oscurecido `#56657A` (texto secundario), Off-White `#F8FAFC` (superficies) sobre fondo `#EEF2F7`.
+- Neumorfismo: tarjetas y botones salen del fondo con sombra doble (oscura abajo a la derecha, blanca arriba a la izquierda); los pozos y campos se hunden. El botón principal usa el degradado del logo en tonos oscuros (`#0E7490` a `#047857`) para que el texto blanco pase 4.5:1.
+- Las filas de ventas no cambiaron de forma (pedido de Diego); solo heredan los colores nuevos.
 
 ## Forma
 - Radios: 6 px controles, 10 px paneles, 999 px solo en pills de estado. Jerarquía, no un radio para todo.

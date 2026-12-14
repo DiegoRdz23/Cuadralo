@@ -125,7 +125,7 @@ export function CobroLive({ saleId }: { saleId: string }) {
             {sale.mode === "RESTAURANT" && sale.invoiceLinkToken ? <InvoiceRequestLink token={sale.invoiceLinkToken} /> : null}
           </>
         ) : status === "EXPIRED" ? (
-          <div className="cq-rise flex flex-col items-center rounded-xl border bg-sheet px-8 py-10">
+          <div className="cq-rise flex flex-col items-center rounded-2xl bg-sheet shadow-sheet px-8 py-10">
             <CalendarX aria-hidden className="mb-3 size-10 text-muted-foreground" />
             <p className="text-xl font-semibold">Este cobro venció</p>
             <p className="mt-1 text-muted-foreground">Pide a quien te cobra que genere uno nuevo.</p>
