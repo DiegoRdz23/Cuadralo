@@ -1,36 +1,40 @@
+import Image from "next/image";
 import { cn } from "@/lib/utils";
+import mark from "./cuadralo-mark.png";
 
 /**
- * The mark: a ledger square in ink, checked off in green ("cuadrada").
- * Same geometry as src/app/icon.svg; keep both in sync.
+ * The official mark: overlapping squares with a check.
+ * Cut from the team's logo file; src/app/icon.png, apple-icon.png and favicon.ico come from the same PNG.
  */
-export function LogoMark({ className }: { className?: string }) {
+export function LogoMark({ className, priority }: { className?: string; priority?: boolean }) {
   return (
-    <svg viewBox="0 0 32 32" className={cn("size-7 shrink-0", className)} aria-hidden focusable="false">
-      <rect x="1" y="1" width="30" height="30" rx="7.5" fill="var(--c-ink)" />
-      <path
-        d="M9 16.6l4.6 4.6L23.2 11"
-        fill="none"
-        stroke="var(--c-paid)"
-        strokeWidth="3.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <Image
+      src={mark}
+      alt=""
+      aria-hidden
+      priority={priority}
+      sizes="64px"
+      className={cn("size-8 shrink-0 object-contain", className)}
+    />
   );
 }
 
-/** Mark + wordmark. The accessible name is the visible word. */
-export function Logo({ className }: { className?: string }) {
+/**
+ * Mark + wordmark, optionally with the tagline. The accessible name is the visible word
+ * ("Cuádralo"); the uppercase is only CSS.
+ */
+export function Logo({ className, tagline = false }: { className?: string; tagline?: boolean }) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-2.5 text-[1.3125rem] leading-none font-extrabold tracking-[-0.035em] text-ink",
-        className,
-      )}
-    >
-      <LogoMark />
-      Cuádralo
+    <span className={cn("inline-flex items-center gap-2.5 text-[var(--c-brand-navy)]", className)}>
+      <LogoMark priority className={tagline ? "size-10" : undefined} />
+      <span className="flex flex-col">
+        <span className="text-[1.25rem] leading-none font-extrabold tracking-[0.01em] uppercase">Cuádralo</span>
+        {tagline ? (
+          <span className="mt-1 text-[0.6875rem] leading-none font-semibold tracking-[0.08em] uppercase">
+            Que no te metan goles
+          </span>
+        ) : null}
+      </span>
     </span>
   );
 }

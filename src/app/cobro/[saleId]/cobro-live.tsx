@@ -4,6 +4,7 @@ import { doc, onSnapshot, type Timestamp } from "firebase/firestore";
 import { CalendarX, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { CountdownRing } from "@/components/cuadralo/countdown-ring";
 import { LoadingState } from "@/components/cuadralo/loading-state";
 import { InvoiceRequestLink } from "@/components/cuadralo/invoice-request-link";
 import { Logo } from "@/components/cuadralo/logo";
@@ -17,6 +18,7 @@ import { clientDb } from "@/lib/firebase/client";
 import { useAuthUser } from "@/lib/firebase/use-auth";
 import { cn } from "@/lib/utils";
 import { formatCountdown } from "@/lib/sales/countdown";
+import { SALE_EXPIRATION_SECONDS } from "@/lib/sales/service";
 import { effectiveSaleStatus, type SaleMode, type SaleStatus } from "@/lib/sales/types";
 
 interface PublicSale {
@@ -142,9 +144,12 @@ export function CobroLive({ saleId }: { saleId: string }) {
               caption="Abre la app de tu banco, entra a CoDi o “Cobrar y pagar con QR” y escanea este código."
             />
             {now !== null ? (
-              <p role="timer" className="text-muted-foreground">
-                Vence en <span className="font-semibold text-ink">{formatCountdown(expiresAt - now)}</span>
-              </p>
+              <div className="flex items-center gap-3">
+                <CountdownRing remainingMs={expiresAt - now} totalMs={SALE_EXPIRATION_SECONDS * 1000} />
+                <p role="timer" className="text-muted-foreground">
+                  Vence en <span className="font-semibold text-ink tabular-nums">{formatCountdown(expiresAt - now)}</span>
+                </p>
+              </div>
             ) : null}
             {/* Only the signed-in seller: the paying customer never sees it. */}
             {seller ? <VerifyPaymentButton saleId={saleId} className="justify-center" /> : null}
