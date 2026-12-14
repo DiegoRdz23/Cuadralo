@@ -295,7 +295,7 @@ export function LivePanel() {
           }
         />
       ) : (
-        <section aria-label={`Ventas: ${dayName}`} className="@container overflow-hidden rounded-lg border bg-card">
+        <section aria-label={`Ventas: ${dayName}`} className="@container overflow-hidden rounded-2xl bg-card shadow-sheet">
           <ul>
             {selected.sales.map((s) => {
               const status = effectiveSaleStatus(s.status, s.expiresAt, now);
