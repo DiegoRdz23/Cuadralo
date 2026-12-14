@@ -65,6 +65,7 @@ export function InvoiceActions({
   }
 
   async function resend() {
+    if (demo) return;
     setBusy("resend");
     setMessage(null);
     try {
