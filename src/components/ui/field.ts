@@ -4,7 +4,7 @@
  */
 export const inputClass = [
   "h-11 w-full rounded-md border border-input bg-sheet px-3 text-base text-ink outline-none",
-  "transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none",
+  "transition-[border-color] duration-150 motion-reduce:transition-none", // focus ring appears at once, never faded in
   "placeholder:text-muted-foreground/80 hover:border-ink/60",
   "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring",
   "aria-[invalid=true]:border-alert disabled:cursor-not-allowed disabled:opacity-60",
