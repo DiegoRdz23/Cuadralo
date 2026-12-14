@@ -9,7 +9,7 @@ Todo el código de este repositorio (app, API, modelo de datos, diseño, tests y
 
 ## Código previo del equipo
 
-Ninguno por ahora. [PENDIENTE · pregunta abierta: ¿se reutilizó algo del sistema de facturación en C# de Silvestre? Si sí, declarar aquí qué parte, de cuándo es y cómo se adaptó; si no, dejar "Ninguno". Hasta hoy el repo no tiene código en C#: la facturación se escribió en TypeScript sobre el SDK de Facturapi.]
+Ninguno. No se reutilizó código previo del equipo (tampoco el sistema de facturación en C# de Silvestre): la facturación se escribió durante el hackatón en TypeScript sobre el SDK de Facturapi.
 
 ## Servicios externos
 

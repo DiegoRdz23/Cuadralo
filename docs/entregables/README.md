@@ -6,7 +6,7 @@ Borradores de lo que se sube a **pey.build** (sección 10 de https://hackatonmex
 
 | Qué | Cuándo |
 |---|---|
-| **Cierre de postulación** (nombre, descripción breve, categoría, integrantes). Después la lista de integrantes se congela y solo puede reducirse | **10 dic 2026, 23:59** |
+| **Cierre de postulación** (nombre, descripción breve, categoría, integrantes). Después la lista de integrantes se congela y solo puede reducirse | **15 dic 2026, 23:59** (se movió del 10 dic) |
 | **Cierre de entrega**, sin entregas tardías (se movió del sáb 12) | **mar 15 dic 2026, 23:59** |
 | Resultados | ‹por confirmar: antes eran el 14 dic, ya no cuadra con la entrega del 15› |
 | Demo, video y repo en línea al menos hasta resultados; se recomienda hasta | 31 ene 2027 |
@@ -32,7 +32,7 @@ Una entrega sin cualquiera de los elementos obligatorios, o con demo o video que
 | 2 | Demo pública sin invitación; credenciales de prueba si hay login | Sí | https://cuadralo-seven.vercel.app en producción: login, panel en vivo, cobro CoDi real (probado el 8 dic), webhook, factura de prueba, Modo B. Cuenta demo `demo@cuadralo.mx` | Confirmar `DEMO_MODE` y credenciales demo en Vercel; publicar `firestore.rules` en Firebase; cobro real de $0.01 el día de la entrega. La contraseña no va en el repo: se pega en pey.build |
 | 3 | Video ≤ 3 min, público o por enlace, con un cobro CoDi completo hasta la reacción del proyecto | Sí | Guion actualizado; todo lo que muestra ya funciona, salvo la escena 6 (link de factura en `/cobro`) | Grabar |
 | 4 | Repositorio o archivos fuente | No (opcional) | Repo privado en GitHub | **Decisión pendiente.** Propuesta: público al momento de la entrega (por confirmar). Antes de abrirlo, revisar que no haya secretos en el historial |
-| 5 | Declaración de componentes previos y de terceros (§9) | Sí | Actualizado contra `package.json` (agrega `jose`, Facturapi integrado, GitHub Actions) | **Pregunta abierta:** ¿se reutilizó código en C# de Silvestre? Revisar dependencias al cierre |
+| 5 | Declaración de componentes previos y de terceros (§9) | Sí | Actualizado contra `package.json` (agrega `jose`, Facturapi integrado, GitHub Actions) | Código previo: "Ninguno" (confirmado 13 dic: no se usó el C# de Silvestre). Revisar dependencias al cierre |
 | 6 | Instrucciones de prueba ≤ 1000 palabras | Sí | Borrador actualizado (996 palabras) | Link del repo; quitar marcas. Al pegar en pey.build, cambiar la línea de contacto por la de `contacto-equipo.md` (archivo del proyecto, fuera del repo, para no publicar teléfonos) |
 | 7 | Lista final de integrantes, igual a la del portal | Sí | **Confirmada (2 integrantes):** Diego Rodriguez Alvarez (representante) y Luis Carlos Silvestre Villa Guzman | Revisar que el portal tenga exactamente estos dos nombres **antes del 10 dic, 23:59** |
 | — | Todo en español o inglés (§6.7) | Sí | Español | — |

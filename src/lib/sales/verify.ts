@@ -47,6 +47,8 @@ export interface VerifyDeps {
   /** One call to GET /transaction/codi/qr/{id}. */
   listQrTransactions(codiQrId: string): Promise<CodiQrTransaction[]>;
   onPaidWithInvoice?: (saleId: string) => Promise<void>;
+  /** Mode B (H7): create the one-use /factura/[token] link, same as the webhook. Failures never revert the payment. */
+  onPaidRestaurant?: (saleId: string) => Promise<unknown>;
   now?: () => Date;
   log?: (msg: string, data: Record<string, unknown>) => void;
 }
@@ -75,7 +77,7 @@ export function toVerifiedPayment(t: CodiQrTransaction, codiQrId: string, now: D
  */
 export async function verifySalePayment(
   saleId: string,
-  { claimVerify, applyPayment, listQrTransactions, onPaidWithInvoice, now = () => new Date(), log = () => {} }: VerifyDeps,
+  { claimVerify, applyPayment, listQrTransactions, onPaidWithInvoice, onPaidRestaurant, now = () => new Date(), log = () => {} }: VerifyDeps,
 ): Promise<VerifyOutcome> {
   const t0 = now();
   const claim = await claimVerify(saleId, t0, VERIFY_COOLDOWN_MS);
@@ -108,6 +110,13 @@ export async function verifySalePayment(
       await onPaidWithInvoice(saleId);
     } catch (e) {
       log("invoice after verify failed", { saleId, error: e instanceof Error ? e.name : "unknown" });
+    }
+  }
+  if (decision.kind === "PAID" && before.mode === "RESTAURANT" && onPaidRestaurant) {
+    try {
+      await onPaidRestaurant(saleId);
+    } catch (e) {
+      log("invoice request after verify failed", { saleId, error: e instanceof Error ? e.name : "unknown" });
     }
   }
 

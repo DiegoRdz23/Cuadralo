@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { InvoiceStatus, SaleStatus } from "@/lib/sales/types";
 import { cn } from "@/lib/utils";
+import { InvoiceActions } from "./invoice-actions";
 import { Money } from "./money";
 import { InvoiceStatusPill, SaleStatusPill } from "./status-pill";
 import { VerifyPaymentButton } from "./verify-payment-button";
@@ -12,6 +13,8 @@ export interface SaleRowData {
   amount: number;
   status: SaleStatus;
   invoice: InvoiceStatus;
+  /** Set when the CFDI was issued but the email to the customer failed. */
+  invoiceEmailError?: string;
   time: string;
   /** Where the row opens (the charge screen, to show its QR again). */
   href?: string;
@@ -58,6 +61,12 @@ export function SaleRow({ sale, highlight = false }: { sale: SaleRowData; highli
         // Above the stretched link (z-10 inside the component) so it stays clickable.
         <VerifyPaymentButton saleId={sale.id} className="col-span-2 @xl:col-span-4" />
       ) : null}
+      <InvoiceActions
+        saleId={sale.id}
+        invoice={sale.invoice}
+        emailError={sale.invoiceEmailError}
+        className="col-span-2 @xl:col-span-4"
+      />
     </li>
   );
 }
