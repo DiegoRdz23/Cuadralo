@@ -5,11 +5,11 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { inputClass } from "@/components/ui/field";
 import { clientAuth } from "@/lib/firebase/client";
 import { useAuthUser } from "@/lib/firebase/use-auth";
 
-const inputCls =
-  "h-11 w-full rounded-md border border-input bg-sheet px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring";
+const inputCls = inputClass;
 
 function loginError(e: unknown): string {
   const code = e instanceof FirebaseError ? e.code : "";
@@ -106,7 +106,7 @@ export function LoginForm({ demo }: { demo: { email: string; password: string } 
             {error}
           </p>
         ) : null}
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button type="submit" size="lg" disabled={pending} pending={pending}>
           {pending ? "Entrando…" : "Entrar"}
         </Button>
       </form>

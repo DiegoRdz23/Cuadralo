@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { inputClass } from "@/components/ui/field";
 import { clientAuth } from "@/lib/firebase/client";
 import { focusFirstInvalid } from "@/lib/forms/focus-first-invalid";
 import { fiscalErrors } from "@/lib/invoices/validation";
@@ -11,8 +12,7 @@ import { cfdiUses, taxSystems } from "@/lib/sales/sat-catalogs";
 import { createSaleSchema, fieldErrors } from "@/lib/sales/schema";
 import { cn } from "@/lib/utils";
 
-const inputCls =
-  "h-11 w-full rounded-md border border-input bg-sheet px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring aria-[invalid=true]:border-alert";
+const inputCls = inputClass;
 
 function Field({
   label,
@@ -187,7 +187,7 @@ export function NewSaleForm() {
       ) : null}
 
       <div>
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button type="submit" size="lg" disabled={pending} pending={pending}>
           {pending ? "Creando cobro…" : "Cobrar"}
         </Button>
       </div>

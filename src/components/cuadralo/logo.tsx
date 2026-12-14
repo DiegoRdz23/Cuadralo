@@ -1,13 +1,35 @@
 import { cn } from "@/lib/utils";
 
-/** Wordmark: a ledger square that is "checked off". */
+/**
+ * The mark: a ledger square in ink, checked off in green ("cuadrada").
+ * Same geometry as src/app/icon.svg; keep both in sync.
+ */
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" className={cn("size-7 shrink-0", className)} aria-hidden focusable="false">
+      <rect x="1" y="1" width="30" height="30" rx="7.5" fill="var(--c-ink)" />
+      <path
+        d="M9 16.6l4.6 4.6L23.2 11"
+        fill="none"
+        stroke="var(--c-paid)"
+        strokeWidth="3.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Mark + wordmark. The accessible name is the visible word. */
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 text-lg font-extrabold tracking-tight text-ink", className)}>
-      <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
-        <rect x="1.5" y="1.5" width="21" height="21" rx="3" fill="none" stroke="currentColor" strokeWidth="2.5" />
-        <path d="M7 12.5l3.2 3.2L17.5 8.5" fill="none" stroke="var(--c-paid)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+    <span
+      className={cn(
+        "inline-flex items-center gap-2.5 text-[1.3125rem] leading-none font-extrabold tracking-[-0.035em] text-ink",
+        className,
+      )}
+    >
+      <LogoMark />
       Cuádralo
     </span>
   );

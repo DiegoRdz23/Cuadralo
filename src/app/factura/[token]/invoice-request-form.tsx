@@ -3,6 +3,7 @@
 import { CircleCheck } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { inputClass } from "@/components/ui/field";
 import { focusFirstInvalid } from "@/lib/forms/focus-first-invalid";
 import { fiscalCustomerSchema } from "@/lib/invoices/validation";
 import { cfdiUses, taxSystems } from "@/lib/sales/sat-catalogs";
@@ -10,8 +11,7 @@ import { fieldErrors } from "@/lib/sales/schema";
 import { cn } from "@/lib/utils";
 import { InvoiceDownloads } from "./invoice-downloads";
 
-const inputCls =
-  "h-11 w-full rounded-md border border-input bg-sheet px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring aria-[invalid=true]:border-alert";
+const inputCls = inputClass;
 
 function Field({
   label,
@@ -178,7 +178,7 @@ export function InvoiceRequestForm({ token, previousError }: { token: string; pr
         </p>
       ) : null}
 
-      <Button type="submit" size="lg" disabled={pending} className="w-full">
+      <Button type="submit" size="lg" disabled={pending} pending={pending} className="w-full">
         {pending ? "Timbrando tu factura…" : "Enviar mi factura"}
       </Button>
     </form>

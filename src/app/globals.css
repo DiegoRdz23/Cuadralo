@@ -45,8 +45,22 @@
   * {
     @apply border-border outline-ring;
   }
+  html {
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+  }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "kern", "liga";
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background-color: color-mix(in srgb, var(--c-paid) 35%, transparent);
+    color: var(--c-ink);
+  }
+  /* Tailwind v4 resets buttons to the default cursor; controls here should read as clickable. */
+  :where(button, [role="button"], summary):not(:disabled) {
+    cursor: pointer;
   }
   /* Visible focus for plain links and controls without their own ring (WCAG 1.4.11: ring/paper 4.5:1). */
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
@@ -66,4 +80,41 @@
     linear-gradient(to right, rgb(211 222 216 / 0.6) 1px, transparent 1px),
     linear-gradient(to bottom, rgb(211 222 216 / 0.6) 1px, transparent 1px);
   background-size: var(--grid-size) var(--grid-size);
+}
+
+/*
+ * Motion. The payment moment is the only orchestrated animation (docs/design/direction.md):
+ * a "stamp" on the paid card, the check drawing itself, and a short pop on the status pill.
+ * Everything lives inside no-preference, so reduced motion shows the final state at once.
+ */
+@keyframes cq-stamp {
+  0% { transform: scale(0.92); opacity: 0; }
+  60% { transform: scale(1.015); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes cq-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes cq-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+@keyframes cq-rise {
+  from { transform: translateY(6px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes cq-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cq-stamp { animation: cq-stamp 420ms var(--ease-settle) both; }
+  /* Paths need pathLength="1" so the dash covers the whole stroke. */
+  .cq-draw { stroke-dasharray: 1; animation: cq-draw 360ms var(--ease-settle) 160ms both; }
+  .cq-pop { animation: cq-pop 420ms var(--ease-settle); }
+  .cq-rise { animation: cq-rise 320ms var(--ease-settle) both; }
+  .cq-breathe { animation: cq-breathe 1.6s ease-in-out infinite; }
 }

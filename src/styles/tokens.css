@@ -14,6 +14,9 @@
   --shadow-sheet: 0 1px 0 var(--c-grid), 0 12px 24px -16px rgb(18 52 59 / 0.35);
   --grid-size: 16px;
   --duration-pay: 500ms;
+  /* Ease-out with a short settle: used by the payment moment and press feedback. */
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --c-ink-hover: #1c4952; /* primary hover: lighter ink instead of a translucent one */
 
   /* shadcn/ui semantic tokens mapped onto the brand palette */
   --radius: 0.625rem;
