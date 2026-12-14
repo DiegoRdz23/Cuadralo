@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { EnvError, peyEnv } from "@/env";
+import { requireOwnSale } from "@/lib/auth/sale-owner";
 import { AuthError, requireSeller } from "@/lib/auth/seller";
 import { adminDb } from "@/lib/firebase/admin";
 import { createInvoiceRequestForSale } from "@/lib/invoice-requests";
@@ -18,15 +19,16 @@ function fail(status: number, code: string, message: string, headers?: HeadersIn
  * Response: { status, result, checkedPey }.
  */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const { id } = await ctx.params;
   try {
-    await requireSeller(req);
+    const seller = await requireSeller(req);
+    await requireOwnSale(id, seller.uid);
   } catch (e) {
-    if (e instanceof AuthError) return fail(e.status, "UNAUTHORIZED", e.message);
+    if (e instanceof AuthError) return fail(e.status, e.status === 404 ? "NOT_FOUND" : "UNAUTHORIZED", e.message);
     console.error("verify auth failed", { name: e instanceof Error ? e.name : "unknown" });
     return fail(500, "INTERNAL", "No pudimos verificar tu sesión. Inténtalo de nuevo.");
   }
 
-  const { id } = await ctx.params;
   try {
     const env = peyEnv();
     const pey = new PeyClient({ apiKey: env.PEY_API_KEY, baseUrl: env.PEY_API_BASE });

@@ -264,7 +264,9 @@ interface Sale {
 - `webhookEvents` sin payload crudo. Logs sin datos personales ni fiscales.
 
 ### 8.5 Security rules
-- Cliente: `allow write: if false` en todo. `sales`: lectura solo autenticado. `publicSales`: lectura pública por id (sin datos fiscales). Resto: sin acceso de cliente.
+- Cliente: `allow write: if false` en todo. `sales`: lectura solo de la cuenta que la creó (`createdBy == request.auth.uid`); la consulta del panel **debe** llevar `where("createdBy", "==", uid)` (`src/lib/sales/panel-query.ts`) y usa el índice compuesto de `firestore.indexes.json`. `publicSales`: lectura pública por id (sin datos fiscales), sin listar. Resto: sin acceso de cliente.
+- Las rutas del servidor (Admin SDK) repiten la regla: `verify`, `invoice/retry` e `invoice/download` llaman `requireOwnSale` y responden 404 si la venta es de otra cuenta.
+- Pruebas: `npm run test:rules` (emulador de Firestore; requiere `firebase-tools` y Java). Publicar: `firebase deploy --only firestore:rules,firestore:indexes`.
 
 ---
 

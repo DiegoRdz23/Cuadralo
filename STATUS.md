@@ -10,9 +10,22 @@ Una entrada por sesión, la más reciente arriba.
 - Logo oficial del equipo en toda la app: cuadros encimados con palomita (PNG transparente recortado del archivo de Diego) y "CUÁDRALO" en azul marino; en inicio y login va con "Que no te metan goles". `icon.png`, `favicon.ico` y `apple-icon.png` salen del mismo dibujo (se quitó `icon.svg`).
 - Cuatro detalles de relieve inspirados en ejemplos de neumorfismo, sin bajar contraste: botones con sombra que se hunde al presionar; interruptor para "Facturar al cliente en cuanto pague"; anillo de cuenta regresiva junto a "Vence en" en `/cobro`; selector de días del panel como grupo segmentado con palomita.
 - Todo el movimiento respeta `prefers-reduced-motion`. Sin cambios de textos de flujo, rutas ni lógica.
-- Verificación: lint ✅, typecheck ✅, test ✅ (124), build ✅.
+- Verificación: lint ✅, typecheck ✅, test ✅ (126, ya con el PR 29 de main), build ✅.
 
 **Falta:** revisarlo en el preview con la cuenta demo, en compu y celular.
+
+---
+
+## 2026-12-13 CDMX (noche) · cloud · Reglas de Firestore (rama `diego/reglas-firestore`)
+
+**Quedó (en PR, sin fusionar)**
+- `sales`: antes cualquier cuenta con sesión podía leer todas las ventas (RFC, razón social, correo). Ahora solo la cuenta que creó la venta (`createdBy`). `publicSales` sigue legible por id y sin listar; lo demás sigue cerrado.
+- `/panel` consulta `createdBy == uid` + rango de `createdAt` (`panelSalesQuery`). Necesita el índice compuesto nuevo de `firestore.indexes.json`.
+- `verify`, `invoice/retry` e `invoice/download` responden 404 si la venta es de otra cuenta (`requireOwnSale`).
+- Pruebas de reglas con emulador (`npm run test:rules`, 9) y de `isSaleOwner`. Con las reglas viejas fallan 2.
+- Verificación: lint ✅, typecheck ✅, test ✅ (126 + 9 de reglas), build ✅.
+
+**Falta:** Diego publica reglas e índice (`firebase deploy --only firestore:rules,firestore:indexes`) y prueba login demo, panel con historial, `/cobro` y `/factura`. Cada cuenta ve solo sus ventas: la cuenta demo no ve las que se hicieron con otra cuenta.
 
 ---
 

@@ -1,17 +1,21 @@
 rules_version = '2';
 
 // Cuádralo: every write goes through the server (firebase-admin bypasses these rules).
+// Browser reads: /cobro listens to publicSales/{id}; /panel lists the seller's own sales.
+// /factura and every API route read through the server, never from the browser.
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Public charge screen: read one doc by id; no listing.
+    // Public charge screen: read one doc by id (no tax or personal data); no listing.
     match /publicSales/{saleId} {
       allow get: if true;
       allow list, write: if false;
     }
 
-    // Seller panel: private sales (tax data) only for signed-in users.
+    // Seller panel: private sales (RFC, legal name, email) only for the account that created them.
+    // Rules are not filters: the panel query must include where("createdBy", "==", uid).
     match /sales/{saleId} {
-      allow read: if request.auth != null;
+      allow get, list: if request.auth != null
+        && request.auth.uid == resource.data.createdBy;
       allow write: if false;
     }
 

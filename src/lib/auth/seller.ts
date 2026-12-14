@@ -4,7 +4,7 @@ import { verifyFirebaseIdToken } from "@/lib/auth/firebase-token";
 
 export class AuthError extends Error {
   constructor(
-    public readonly status: 401 | 403,
+    public readonly status: 401 | 403 | 404,
     message: string,
   ) {
     super(message);
