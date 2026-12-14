@@ -24,12 +24,15 @@ export function InvoiceActions({
   invoice,
   emailError,
   className,
+  demo = false,
 }: {
   saleId: string;
   invoice: InvoiceStatus;
   /** Set when the CFDI was issued but the email to the customer failed. */
   emailError?: string;
   className?: string;
+  /** Landing example: the buttons can be pressed but do nothing. */
+  demo?: boolean;
 }) {
   const [busy, setBusy] = useState<Busy>(null);
   const [message, setMessage] = useState<{ text: string; tone: "info" | "error" } | null>(null);
@@ -37,6 +40,7 @@ export function InvoiceActions({
   if (invoice !== "FAILED" && invoice !== "ISSUED") return null;
 
   async function retry() {
+    if (demo) return;
     setBusy("retry");
     setMessage(null);
     try {
@@ -61,6 +65,7 @@ export function InvoiceActions({
   }
 
   async function download(format: "pdf" | "xml") {
+    if (demo) return;
     setBusy(format);
     setMessage(null);
     // Open the tab inside the click so the browser doesn't block it; point it at the file once we have the link.

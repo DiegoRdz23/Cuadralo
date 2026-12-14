@@ -4,6 +4,15 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-14 CDMX (madrugada) · cloud · Tres ajustes (rama `diego/ajustes-finales`)
+
+**Quedó (en PR, sin fusionar)**
+- En el panel, el logo se oscurece al pasar el cursor.
+- "Salir" ahora lleva a la página principal en vez del login.
+- En el ejemplo de la página principal, los botones PDF y XML se pueden presionar pero no hacen nada (antes abrían una pestaña en blanco y pedían iniciar sesión). Las filas no cambian de forma.
+
+---
+
 ## 2026-12-14 CDMX (madrugada) · cloud · Estilo suave (rama `diego/estilo-suave`)
 
 **Quedó (en PR, sin fusionar)**
