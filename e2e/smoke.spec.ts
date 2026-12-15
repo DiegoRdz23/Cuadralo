@@ -109,3 +109,18 @@ test("GET /api/me requires a session", async ({ request }) => {
   expect(res.status()).toBe(401);
   expect((await res.json()).error.code).toBe("UNAUTHORIZED");
 });
+
+test("privacy notice is public and linked from the landing and sign-up", async ({ page }) => {
+  await page.goto("/privacidad");
+  await expect(page.getByRole("heading", { level: 1, name: "Aviso de privacidad" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tus derechos" })).toBeVisible();
+  await expect(page.locator('a[href^="mailto:"]').first()).toBeVisible();
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "Aviso de privacidad" }).click();
+  await expect(page).toHaveURL(/\/privacidad$/);
+
+  await page.goto("/registro");
+  await page.getByRole("link", { name: "aviso de privacidad" }).click();
+  await expect(page).toHaveURL(/\/privacidad$/);
+});

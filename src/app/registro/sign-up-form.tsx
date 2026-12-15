@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { PRIVACY_PATH } from "@/lib/privacy";
 import { inputClass } from "@/components/ui/field";
 import { MIN_PASSWORD_LENGTH, signUpError, validateSignUp, type SignUpField } from "@/lib/auth/messages";
 import { clientAuth } from "@/lib/firebase/client";
@@ -146,6 +147,13 @@ export function SignUpForm() {
         <Button type="submit" size="lg" disabled={pending} pending={pending}>
           {pending ? "Creando tu cuenta…" : "Crear cuenta"}
         </Button>
+        <p className="text-sm text-muted-foreground">
+          Usamos tu correo solo para tu cuenta. Lee el{" "}
+          <Link href={PRIVACY_PATH} className="font-medium text-ink underline underline-offset-4">
+            aviso de privacidad
+          </Link>
+          .
+        </p>
       </form>
 
       <p className="text-center text-sm text-muted-foreground">
