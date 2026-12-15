@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/cuadralo/logo";
-import { PRIVACY_CONTACT_EMAIL, PRIVACY_UPDATED_AT } from "@/lib/privacy";
+import { PRIVACY_CONTACT_EMAILS, PRIVACY_UPDATED_AT } from "@/lib/privacy";
 
 export const metadata: Metadata = {
   title: "Aviso de privacidad · Cuádralo",
@@ -25,9 +25,16 @@ function Section({ id, title, children }: { id: string; title: string; children:
 }
 
 const contact = (
-  <a className="font-medium text-ink underline underline-offset-4" href={`mailto:${PRIVACY_CONTACT_EMAIL}`}>
-    {PRIVACY_CONTACT_EMAIL}
-  </a>
+  <>
+    {PRIVACY_CONTACT_EMAILS.map((email, i) => (
+      <span key={email}>
+        {i > 0 ? " o " : null}
+        <a className="font-medium break-all text-ink underline underline-offset-4" href={`mailto:${email}`}>
+          {email}
+        </a>
+      </span>
+    ))}
+  </>
 );
 
 export default function PrivacyPage() {
