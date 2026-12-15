@@ -2,7 +2,9 @@
 
 import { CircleCheck } from "lucide-react";
 import { useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { PRIVACY_PATH } from "@/lib/privacy";
 import { inputClass } from "@/components/ui/field";
 import { focusFirstInvalid } from "@/lib/forms/focus-first-invalid";
 import { fiscalCustomerSchema } from "@/lib/invoices/validation";
@@ -181,6 +183,13 @@ export function InvoiceRequestForm({ token, previousError }: { token: string; pr
       <Button type="submit" size="lg" disabled={pending} pending={pending} className="w-full">
         {pending ? "Timbrando tu factura…" : "Enviar mi factura"}
       </Button>
+      <p className="text-sm text-muted-foreground">
+        Usamos estos datos solo para timbrar tu factura y enviártela. Lee el{" "}
+        <Link href={PRIVACY_PATH} className="font-medium text-ink underline underline-offset-4">
+          aviso de privacidad
+        </Link>
+        .
+      </p>
     </form>
   );
 }

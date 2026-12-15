@@ -93,9 +93,14 @@ export default function Home() {
       <footer className="border-t border-grid">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-6 text-sm text-muted-foreground">
           <p>Proyecto para Hackatón México 2026. Los cobros se generan con CoDi a través del API de pey.</p>
-          <Link href="/ayuda/codi" className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">
-            ¿Cómo pago con CoDi?
-          </Link>
+          <div className="flex flex-wrap gap-x-6">
+            <Link href="/ayuda/codi" className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">
+              ¿Cómo pago con CoDi?
+            </Link>
+            <Link href="/privacidad" className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">
+              Aviso de privacidad
+            </Link>
+          </div>
         </div>
       </footer>
     </div>

@@ -4,6 +4,17 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-14 CDMX (noche) · cloud · Aviso de privacidad (rama `cloud/aviso-privacidad`, sale de `cloud/registro-cuentas`)
+
+- Diego pidió el aviso de privacidad que exige la regla 16 del hackatón (y la cláusula 9 de los Términos del API de pey: el equipo es responsable de los datos de quien paga; pey es encargado).
+- Nueva página pública `/privacidad` (contenido del art. 15 de la LFPDPPP 2025): responsable, datos que guardamos (cuenta, venta, datos fiscales), finalidades, encargados (pey, Facturapi en modo de prueba, Firebase, Vercel), derechos ARCO, conservación, datos de prueba y cambios.
+- Links: debajo de "Crear cuenta" en `/registro`, debajo de "Enviar mi factura" en `/factura/[token]` y en el pie de la página de inicio.
+- `src/lib/privacy.ts` guarda el correo de contacto y la fecha. **Pendiente: Diego confirma el correo de contacto** antes de fusionar.
+- Prueba unitaria que avisa si cambian los campos fiscales guardados (hay que actualizar el aviso) y prueba e2e de la página y sus links.
+- Verificación local: lint ✅, typecheck ✅, test ✅ (152 passed, 9 skipped), build ✅ (`/privacidad` estática).
+
+---
+
 ## 2026-12-14 CDMX (madrugada) · cloud · Registro de cuentas (rama `cloud/registro-cuentas`)
 
 **Quedó (en PR, sin fusionar)**
