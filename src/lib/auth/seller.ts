@@ -1,5 +1,6 @@
 import "server-only";
 import { appEnv, firebaseAdminEnv } from "@/env";
+import { canChargeWith } from "@/lib/auth/charge-access";
 import { verifyFirebaseIdToken } from "@/lib/auth/firebase-token";
 
 export class AuthError extends Error {
@@ -11,8 +12,8 @@ export class AuthError extends Error {
   }
 }
 
-/** Verifies the Firebase ID token from `Authorization: Bearer …` and the seller allowlist. */
-export async function requireSeller(req: Request): Promise<{ uid: string; email?: string }> {
+/** Verifies the Firebase ID token from `Authorization: Bearer …`. Any signed-in account passes. */
+export async function requireSession(req: Request): Promise<{ uid: string; email?: string }> {
   const header = req.headers.get("authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
   if (!token) throw new AuthError(401, "Inicia sesión para continuar.");
@@ -23,11 +24,19 @@ export async function requireSeller(req: Request): Promise<{ uid: string; email?
   } catch {
     throw new AuthError(401, "Tu sesión expiró. Vuelve a iniciar sesión.");
   }
+  return { uid: decoded.uid, email: decoded.email?.toLowerCase() };
+}
 
-  const allow = appEnv().SELLER_EMAILS;
-  const email = decoded.email?.toLowerCase();
-  if (allow.length && (!email || !allow.includes(email))) {
-    throw new AuthError(403, "Esta cuenta no tiene permiso para cobrar.");
+/** Whether this account may create charges (SELLER_EMAILS allowlist). */
+export function sellerCanCharge(email: string | undefined): boolean {
+  return canChargeWith(email, appEnv().SELLER_EMAILS);
+}
+
+/** Verifies the Firebase ID token and the seller allowlist. */
+export async function requireSeller(req: Request): Promise<{ uid: string; email?: string }> {
+  const session = await requireSession(req);
+  if (!sellerCanCharge(session.email)) {
+    throw new AuthError(403, "Esta cuenta aún no puede cobrar. Conectar tu propia cuenta de pey llegará pronto.");
   }
-  return { uid: decoded.uid, email };
+  return session;
 }

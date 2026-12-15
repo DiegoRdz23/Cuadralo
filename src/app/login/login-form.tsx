@@ -1,24 +1,16 @@
 "use client";
 
-import { FirebaseError } from "firebase/app";
 import { signInWithEmailAndPassword } from "firebase/auth";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { inputClass } from "@/components/ui/field";
+import { signInError } from "@/lib/auth/messages";
 import { clientAuth } from "@/lib/firebase/client";
 import { useAuthUser } from "@/lib/firebase/use-auth";
 
 const inputCls = inputClass;
-
-function loginError(e: unknown): string {
-  const code = e instanceof FirebaseError ? e.code : "";
-  if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found")
-    return "El correo o la contraseña no coinciden.";
-  if (code === "auth/too-many-requests") return "Demasiados intentos. Espera un momento e inténtalo de nuevo.";
-  if (code === "auth/network-request-failed") return "Sin conexión. Revisa tu internet.";
-  return "No pudimos iniciar sesión. Inténtalo de nuevo.";
-}
 
 export function LoginForm({ demo }: { demo: { email: string; password: string } | null }) {
   const router = useRouter();
@@ -49,7 +41,7 @@ export function LoginForm({ demo }: { demo: { email: string; password: string } 
         if (window.location.pathname === "/login") window.location.assign(target);
       }, 4000);
     } catch (err) {
-      setError(loginError(err));
+      setError(signInError(err));
       setPending(false);
     }
   }
@@ -110,6 +102,16 @@ export function LoginForm({ demo }: { demo: { email: string; password: string } 
           {pending ? "Entrando…" : "Entrar"}
         </Button>
       </form>
+
+      <p className="text-center text-sm text-muted-foreground">
+        ¿Aún no tienes cuenta?{" "}
+        <Link
+          href={next ? `/registro?next=${encodeURIComponent(next)}` : "/registro"}
+          className="inline-flex min-h-11 items-center rounded-md font-semibold text-ink underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+        >
+          Crea una
+        </Link>
+      </p>
     </div>
   );
 }

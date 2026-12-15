@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { LivePanel } from "./live-panel";
+import { ChargeLockedNotice } from "@/components/cuadralo/charge-locked-notice";
 
 export default function PanelPage() {
   return (
@@ -15,6 +16,7 @@ export default function PanelPage() {
         </Button>
       </div>
 
+      <ChargeLockedNotice />
       <LivePanel />
     </div>
   );

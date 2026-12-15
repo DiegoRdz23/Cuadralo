@@ -1,4 +1,5 @@
 import { TableSaleForm } from "./table-sale-form";
+import { ChargeLockedNotice } from "@/components/cuadralo/charge-locked-notice";
 
 export const metadata = { title: "Cobro en mesa · Cuádralo" };
 
@@ -16,6 +17,7 @@ export default function TablePage() {
         <h1 className="text-[31px] font-bold">Cobro en mesa</h1>
         <p className="text-muted-foreground">Cobra la cuenta con CoDi. La factura la pide tu cliente después, sin ticket ni portal.</p>
       </div>
+      <ChargeLockedNotice />
       <TableSaleForm />
       <section aria-labelledby="how" className="max-w-xl rounded-2xl bg-sheet shadow-sheet p-5">
         <h2 id="how" className="text-lg font-semibold">

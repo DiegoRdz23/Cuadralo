@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useChargeAccess } from "@/lib/auth/use-charge-access";
 import { Switch } from "@/components/ui/switch";
 import { inputClass } from "@/components/ui/field";
 import { clientAuth } from "@/lib/firebase/client";
@@ -50,6 +51,8 @@ function Field({
 }
 
 export function NewSaleForm() {
+  // Accounts outside the team see ChargeLockedNotice; the server enforces it too.
+  const locked = useChargeAccess() === "locked";
   const router = useRouter();
   const [concept, setConcept] = useState("");
   const [amount, setAmount] = useState("");
@@ -188,7 +191,7 @@ export function NewSaleForm() {
       ) : null}
 
       <div>
-        <Button type="submit" size="lg" disabled={pending} pending={pending}>
+        <Button type="submit" size="lg" disabled={pending || locked} pending={pending}>
           {pending ? "Creando cobro…" : "Cobrar"}
         </Button>
       </div>

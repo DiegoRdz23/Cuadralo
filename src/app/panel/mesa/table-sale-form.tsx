@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useChargeAccess } from "@/lib/auth/use-charge-access";
 import { inputClass } from "@/components/ui/field";
 import { clientAuth } from "@/lib/firebase/client";
 import { focusFirstInvalid } from "@/lib/forms/focus-first-invalid";
@@ -15,6 +16,8 @@ const inputCls = inputClass;
 
 /** Modo B: concept + amount, no tax data. The customer asks for the CFDI after paying (/factura/[token]). */
 export function TableSaleForm() {
+  // Accounts outside the team see ChargeLockedNotice; the server enforces it too.
+  const locked = useChargeAccess() === "locked";
   const router = useRouter();
   const [table, setTable] = useState("");
   const [amount, setAmount] = useState("");
@@ -123,7 +126,7 @@ export function TableSaleForm() {
       ) : null}
 
       <div>
-        <Button type="submit" size="lg" disabled={pending} pending={pending}>
+        <Button type="submit" size="lg" disabled={pending || locked} pending={pending}>
           {pending ? "Creando cobro…" : "Cobrar la cuenta"}
         </Button>
       </div>

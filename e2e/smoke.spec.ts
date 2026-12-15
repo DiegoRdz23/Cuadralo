@@ -77,3 +77,35 @@ test("login inputs show a solid focus ring", async ({ page }) => {
   expect(shadow).not.toBe("none");
   expect(shadow).not.toMatch(/rgba\([^)]*,\s*0\.\d+\)|oklab\([^)]*\/\s*0\.\d+\)|oklch\([^)]*\/\s*0\.\d+\)/);
 });
+
+test("login and sign-up link to each other and keep where you were going", async ({ page }) => {
+  await page.goto("/login?next=%2Fpanel%2Fmesa");
+  await page.getByRole("link", { name: "Crea una" }).click();
+  await expect(page).toHaveURL(/\/registro\?next=%2Fpanel%2Fmesa/);
+  await expect(page.getByRole("heading", { level: 1, name: "Crea tu cuenta" })).toBeVisible();
+  await page.getByRole("link", { name: "Entra" }).click();
+  await expect(page).toHaveURL(/\/login\?next=%2Fpanel%2Fmesa/);
+});
+
+test("sign-up checks the form before creating the account", async ({ page }) => {
+  await page.goto("/registro");
+  await page.getByLabel("Correo").fill("tienda");
+  await page.getByLabel("Contraseña", { exact: true }).fill("corta");
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await expect(page.getByText("Revisa el correo; parece incompleto.")).toBeVisible();
+  await expect(page.getByText("Usa al menos 8 caracteres.")).toBeVisible();
+  await expect(page.getByLabel("Correo")).toBeFocused();
+
+  await page.getByLabel("Correo").fill("tienda@example.com");
+  await page.getByLabel("Contraseña", { exact: true }).fill("una-contrasena-larga");
+  await page.getByLabel("Confirma tu contraseña").fill("otra-contrasena");
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await expect(page.getByText("Las contraseñas no coinciden.")).toBeVisible();
+  await expect(page.getByLabel("Confirma tu contraseña")).toBeFocused();
+});
+
+test("GET /api/me requires a session", async ({ request }) => {
+  const res = await request.get("/api/me");
+  expect(res.status()).toBe(401);
+  expect((await res.json()).error.code).toBe("UNAUTHORIZED");
+});

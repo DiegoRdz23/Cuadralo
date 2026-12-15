@@ -4,6 +4,23 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-14 CDMX (madrugada) · cloud · Registro de cuentas (rama `cloud/registro-cuentas`)
+
+**Quedó (en PR, sin fusionar)**
+- `/registro`: correo, contraseña (mín. 8) y confirmación, con el estilo actual. Firebase crea la cuenta en el navegador (`createUserWithEmailAndPassword`), deja la sesión abierta y manda al panel (respeta `?next=/panel/...`).
+- `/login` tiene "¿Aún no tienes cuenta? Crea una" y `/registro` tiene "¿Ya tienes cuenta? Entra"; los dos conservan `next`.
+- Mensajes en español en `src/lib/auth/messages.ts` (los del login se movieron ahí sin cambiar el texto): correo ya registrado, correo inválido, contraseña débil, registro apagado en Firebase, sin conexión. Validación antes de llamar a Firebase; el foco va al primer campo con error.
+- Una cuenta nueva solo ve sus propias ventas (reglas y consulta por `createdBy`, sin cambios).
+- **Ojo:** pey y Facturapi usan las llaves del equipo; con `SELLER_EMAILS` vacío, cualquier cuenta nueva cobraría a la cuenta de la Integradora. Diego carga `SELLER_EMAILS` en Vercel (ver `docs/setup/firebase-y-vercel.md` paso 4).
+- Diego decidió: **solo el equipo cobra** (`SELLER_EMAILS`). Una cuenta fuera de la lista ve en `/panel`, Nueva venta y Cobro en mesa el aviso "Conecta tu cuenta de pey para empezar a cobrar" con el botón deshabilitado ("Próximamente"), y el botón de cobrar queda deshabilitado. No hay ninguna conexión real con pey por negocio.
+- `GET /api/me` → `{ canCharge }` (sesión obligatoria); `requireSession` / `sellerCanCharge` en `src/lib/auth/seller.ts`, regla pura en `src/lib/auth/charge-access.ts`.
+- Tests nuevos: `tests/auth-messages.test.ts`, `tests/charge-access.test.ts`; e2e de humo para los enlaces y la validación de `/registro` y para `/api/me` sin sesión.
+- Verificación: lint ✅, typecheck ✅, test ✅ (149; los 9 de reglas se saltan sin emulador), build ✅. e2e no se corrió aquí (no hay Chromium en el contenedor); lo corre el CI.
+
+**Falta:** crear una cuenta real en el preview y entrar al panel con ella.
+
+---
+
 ## 2026-12-14 CDMX (madrugada) · cloud · Ventas por semana y por mes (rama `diego/historial-semana-mes`)
 
 **Quedó (en PR, sin fusionar)**
