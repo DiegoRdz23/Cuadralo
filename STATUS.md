@@ -4,6 +4,15 @@ Una entrada por sesión, la más reciente arriba.
 
 ---
 
+## 2026-12-15 CDMX (noche) · cloud · Headers de seguridad (rama `cloud/headers-seguridad`)
+
+- Diego pidió los headers de seguridad que salieron en la revisión de seguridad.
+- `src/lib/http/security-headers.ts` + `headers()` en `next.config.ts`, para todas las rutas: CSP corta (`frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` sin cámara, micrófono ni ubicación, y HSTS.
+- La CSP no toca `script-src` ni `connect-src`: así siguen funcionando los scripts de Next.js, Firebase Auth y Firestore. Una CSP completa necesita nonces por request; queda para después del hackatón.
+- Verificación local: lint ✅, typecheck ✅, test ✅ (156 passed, 9 skipped), build ✅, headers vistos con `next start` en `/`, `/login`, `/cobro/[id]` y `/api/health`.
+
+---
+
 ## 2026-12-14 CDMX (noche) · cloud · Aviso de privacidad (rama `cloud/aviso-privacidad`, sale de `cloud/registro-cuentas`)
 
 - Diego pidió el aviso de privacidad que exige la regla 16 del hackatón (y la cláusula 9 de los Términos del API de pey: el equipo es responsable de los datos de quien paga; pey es encargado).
