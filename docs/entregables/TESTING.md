@@ -3,7 +3,7 @@
 > Requisito: reglas §10.1.6, máximo **1000 palabras**. Conteo del texto entre las líneas `---`: `node docs/entregables/count-words.mjs`.
 > Copia en la raíz del repo: `TESTING.md` (mismo texto). Se pega en pey.build.
 >
-> **Versión de entrega (15 dic 2026, código congelado).** Antes de pegar: correr las pruebas de "Antes de enviar" en `README.md`; si una falla, se borra el paso indicado ahí.
+> **Versión de entrega (15 dic 2026, código congelado).** Si una prueba en producción falla antes de enviar, se borra el paso que la describe.
 
 ---
 

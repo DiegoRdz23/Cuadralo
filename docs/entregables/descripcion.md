@@ -3,7 +3,7 @@
 > Requisito: reglas §10.1.1, máximo **500 palabras**, en español o inglés, explicando **de forma explícita cómo se usa el API de pey**.
 > Conteo del texto entre las líneas `---` (sin títulos ni esta nota): `node docs/entregables/count-words.mjs`.
 >
-> **Versión de entrega (15 dic 2026, código congelado).** Describe lo que está en `main`. Antes de pegar en pey.build, Diego corre las pruebas de "Antes de enviar" en `README.md`; si una falla, se borra la frase que la describe (está indicada en esa lista).
+> **Versión de entrega (15 dic 2026, código congelado).** Describe lo que está en `main`. Si una prueba en producción falla antes de enviar, se borra la frase que la describe.
 
 ---
 
