@@ -1,0 +1,64 @@
+# Componentes previos y de terceros
+
+## Construido durante el hackatón
+
+Todo el código de este repositorio (app, API, modelo de datos, diseño, tests y documentación) se escribió durante Hackatón México 2026, a partir del 5 de diciembre de 2026, sobre la plantilla de `create-next-app`.
+
+## Código previo del equipo
+
+Ninguno. No se reutilizó código previo del equipo (tampoco el sistema de facturación en C# de Silvestre): la facturación se escribió durante el hackatón en TypeScript sobre el SDK de Facturapi.
+
+## Servicios externos
+
+| Servicio | Para qué |
+|---|---|
+| **pey** (API CoDi, https://docs.pey.mx) | Crear los Mensajes de Cobro CoDi (`POST /codi/qr`) y recibir el webhook de pago |
+| **Banxico CoDi / SPEI** | Red de pagos sobre la que opera pey |
+| **Facturapi** (https://www.facturapi.io) | Timbrado de CFDI en modo de prueba (sin validez fiscal), envío por correo y descarga de PDF/XML |
+| **Firebase** (Google) | Authentication (correo y contraseña) y Cloud Firestore (estado en vivo) |
+| **Vercel** | Hosting y despliegue |
+| **GitHub Actions** | CI: lint, tipos, tests, build y smoke e2e en cada PR |
+| **Google Fonts** | Tipografías Inter y Plus Jakarta Sans (SIL Open Font License 1.1), servidas con `next/font` |
+
+## Librerías de producción
+
+| Paquete | Versión | Licencia | Uso |
+|---|---|---|---|
+| next | 16.5.0 | MIT | Framework (App Router, Route Handlers) |
+| react, react-dom | 19.3.1 | MIT | UI |
+| firebase | 13.4.0 | Apache-2.0 | SDK de cliente: Auth y Firestore en vivo |
+| firebase-admin | 14.5.1 | Apache-2.0 | SDK de servidor: escrituras en Firestore |
+| jose | 6.3.1 | MIT | Verificar los ID tokens de Firebase en el servidor |
+| standardwebhooks | 1.4.2 | MIT | Verificar la firma del webhook de pey |
+| qrcode | 1.5.4 | MIT | Dibujar el QR a partir del `qrString` de pey |
+| facturapi | 6.1.0 | MIT | Cliente de Facturapi para CFDI |
+| zod | 4.6.7 | MIT | Validación de entradas y variables de entorno |
+| @radix-ui/react-slot | 1.5.1 | MIT | Base de componentes de shadcn/ui |
+| class-variance-authority | 0.7.1 | Apache-2.0 | Variantes de componentes |
+| clsx | 2.1.1 | MIT | Clases condicionales |
+| tailwind-merge | 3.7.3 | MIT | Combinar clases de Tailwind |
+| lucide-react | 1.88.0 | ISC | Íconos |
+| server-only | 0.0.1 | MIT | Evitar que código de servidor llegue al navegador |
+
+## Herramientas de desarrollo
+
+| Paquete | Versión | Licencia | Uso |
+|---|---|---|---|
+| typescript | 5.9.3 | Apache-2.0 | Tipado |
+| tailwindcss, @tailwindcss/turbopack | 4.3.3 | MIT | Estilos |
+| tw-animate-css | 1.4.0 | MIT | Animaciones de Tailwind |
+| eslint | 10.16.0 | MIT | Lint |
+| eslint-config-next | 16.5.0 | MIT | Reglas de lint de Next.js |
+| vitest, @vitest/coverage-v8 | 5.1.2 | MIT | Tests unitarios y cobertura |
+| @playwright/test | 1.65.2 | Apache-2.0 | Smoke tests y capturas de pantalla |
+| @firebase/rules-unit-testing | 6.0.0 | Apache-2.0 | Probar las reglas de Firestore con el emulador |
+| @types/node, @types/react, @types/react-dom, @types/qrcode | varias | MIT | Tipos de TypeScript |
+
+## Código copiado o generado por herramientas
+
+- **create-next-app** (Vercel, MIT): estructura inicial del proyecto.
+- **shadcn/ui** (MIT, https://ui.shadcn.com): `components.json`, `src/lib/utils.ts` (`cn`) y los componentes de `src/components/ui/` siguen el patrón de shadcn/ui, adaptados a nuestros tokens de diseño.
+
+## Asistencia de IA
+
+Usamos Claude (Anthropic) como asistente de programación, diseño y redacción. Todo lo generado fue revisado e integrado por el equipo.

@@ -1,7 +1,7 @@
 # Componentes previos y de terceros
 
 > Requisito: reglas §10.1.5 y §9. Hay que declarar qué existía antes del hackatón y qué se construyó durante él; lo no declarado se presume construido durante el hackatón. El uso de IA no requiere declaración (§9.3), pero lo mencionamos por transparencia.
-> Fuente: `package.json` y `package-lock.json` del repo al 10 dic 2026 (después de los PRs 19 a 24). Al cierre se copia a `THIRD_PARTY.md` en la raíz y se vuelve a revisar contra `package.json`.
+> Revisado contra `package.json` el 15 dic 2026 (código congelado). Copia en la raíz del repo: `THIRD_PARTY.md`.
 
 ## Construido durante el hackatón
 
@@ -21,7 +21,7 @@ Ninguno. No se reutilizó código previo del equipo (tampoco el sistema de factu
 | **Firebase** (Google) | Authentication (correo y contraseña) y Cloud Firestore (estado en vivo) |
 | **Vercel** | Hosting y despliegue |
 | **GitHub Actions** | CI: lint, tipos, tests, build y smoke e2e en cada PR |
-| **Google Fonts** | Tipografías Inter y Plus Jakarta Sans (SIL Open Font License 1.1), servida con `next/font` |
+| **Google Fonts** | Tipografías Inter y Plus Jakarta Sans (SIL Open Font License 1.1), servidas con `next/font` |
 
 ## Librerías de producción
 
@@ -54,6 +54,7 @@ Ninguno. No se reutilizó código previo del equipo (tampoco el sistema de factu
 | eslint-config-next | 16.5.0 | MIT | Reglas de lint de Next.js |
 | vitest, @vitest/coverage-v8 | 5.1.2 | MIT | Tests unitarios y cobertura |
 | @playwright/test | 1.65.2 | Apache-2.0 | Smoke tests y capturas de pantalla |
+| @firebase/rules-unit-testing | 6.0.0 | Apache-2.0 | Probar las reglas de Firestore con el emulador |
 | @types/node, @types/react, @types/react-dom, @types/qrcode | varias | MIT | Tipos de TypeScript |
 
 ## Código copiado o generado por herramientas

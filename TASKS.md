@@ -94,6 +94,17 @@ Ambos hacen de todo, pero **cada archivo tiene un solo dueño**. Si necesitas un
 
 ### Mar 15 · margen y entrega · ⚠️ 23:59
 
+**🧊 Código congelado (mar 15, tarde, dicho por Diego).** Lo que falta para enviar, en orden, está en `docs/entregables/README.md` → "Antes de enviar":
+- [ ] (diego) Revisar la postulación en pey.build: exactamente Diego Rodriguez Alvarez y Luis Carlos Silvestre Villa Guzman.
+- [ ] (diego + silvestre) Pruebas en producción, en incógnito, con la cuenta demo: cobro de $1 hasta "Factura enviada", PDF/XML, correo del CFDI, "Verificar pago", cobro en mesa hasta la factura. Lo que falle se borra de los textos (la lista dice qué frase).
+- [ ] (silvestre) Revisar `/cobro`, `/factura` y `/ayuda/codi` en su celular.
+- [ ] (diego + silvestre) Grabar el video con `docs/entregables/guion-video.md`, subirlo no listado y abrirlo en incógnito.
+- [ ] (diego) Fusionar el PR de entregables (solo documentación; deja `TESTING.md` y `THIRD_PARTY.md` en la raíz).
+- [ ] (diego) Hacer público el repo.
+- [ ] (diego) Pegar los textos en pey.build y enviar antes de las 22:00.
+- [ ] (diego + silvestre) No cambiar producción hasta resultados (19 dic).
+
+
 - [ ] (diego + silvestre) Solo arreglos de bugs.
 - [ ] (diego) En la mañana: cobro real de punta a punta en producción, en incógnito, con el login demo.
 - [ ] (diego) Repo público si se decidió; video abriendo sin sesión; checklist §10 de `docs/entregables/README.md`; integrantes iguales al portal.
