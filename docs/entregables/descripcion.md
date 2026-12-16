@@ -17,7 +17,7 @@ Cobra con CoDi y amarra cada pago con su factura.
 
 **Cómo usamos el API de pey.**
 
-1. **Generar el Mensaje de Cobro.** Al registrar una venta, nuestro backend llama a `POST /codi/qr` con `amount`, `concept` (máx. 40 caracteres), `expiration` de 15 minutos, un `numRef` único que reservamos con una transacción en Firestore y `metadata: { saleId }`. Con el `qrString` dibujamos el QR en `/cobro/[id]`.
+1. **Generar el Mensaje de Cobro.** Al registrar una venta, nuestro backend llama a `POST /codi/qr` con `amount`, `concept`, `expiration` de 15 minutos, un `numRef` único que reservamos con una transacción en Firestore y `metadata: { saleId }`. Con el `qrString` dibujamos el QR en `/cobro/[id]`.
 2. **Reaccionar al resultado.** Cuando llega el webhook `codi.qr.payment_received`, verificamos la firma Standard Webhooks y usamos `webhook-id` como clave de idempotencia. Localizamos la venta por `saleId` (con respaldo por `numRef` y `codiQrId`), comparamos el monto y la marcamos pagada en una transacción. Si el monto no coincide, queda en "Monto distinto" y no se factura; si el QR se paga dos veces, registramos el pago extra sin facturar doble.
 3. **Sin polling.** El estado llega solo por webhook y el navegador escucha Firestore. Un botón "Verificar pago" consulta `GET /transaction/codi/qr/{id}` una sola vez, cuando el vendedor lo pide.
 4. **Seguridad y datos.** La API key y el secreto del webhook viven solo en el servidor. De la notificación guardamos `transactionId`, monto, fecha, `codiQrId`, `numRef` y tipo; descartamos CLABE, banco, tipo de cuenta y clave de rastreo.

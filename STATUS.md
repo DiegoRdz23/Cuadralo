@@ -7,7 +7,7 @@ Una entrada por sesión, la más reciente arriba.
 ## 2026-12-15 CDMX (noche) · cloud · Entregables finales (rama `cloud/entregables-finales`)
 
 - Código congelado (Diego). Solo documentación.
-- `docs/entregables/`: descripción (496/500) e instrucciones (972/1000) al día con lo que hay en `main` (historial día/semana/mes, PDF/XML/Reenviar/Reintentar, "Pide tu factura" en `/cobro`, registro con solo el equipo cobrando, `/privacidad`), sin marcas `[PENDIENTE]`. Guion del video repartido entre Diego y Silvestre. `README.md` con qué va en cada campo de pey.build y la lista "Antes de enviar" (qué frase borrar si una prueba falla).
+- `docs/entregables/`: descripción (493/500) e instrucciones (946/1000) al día con lo que hay en `main` (historial día/semana/mes, PDF/XML/Reenviar/Reintentar, "Pide tu factura" en `/cobro`, registro con solo el equipo cobrando, `/privacidad`), sin marcas `[PENDIENTE]`. Guion del video repartido entre Diego y Silvestre. `README.md` con qué va en cada campo de pey.build y la lista "Antes de enviar" (qué frase borrar si una prueba falla).
 - `TESTING.md` y `THIRD_PARTY.md` copiados a la raíz. `THIRD_PARTY.md` agrega `@firebase/rules-unit-testing`.
 - **Falta:** las pruebas en producción, el video, repo público y el envío (ver `TASKS.md`).
 

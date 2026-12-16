@@ -17,7 +17,7 @@ Después del cierre no se despliegan cambios importantes a producción (§10). S
 
 | # | Elemento (§10.1) | De dónde sale |
 |---|---|---|
-| 1 | Nombre y descripción (≤ 500 palabras) | [`descripcion.md`](./descripcion.md), el texto entre las líneas `---` (496 palabras) |
+| 1 | Nombre y descripción (≤ 500 palabras) | [`descripcion.md`](./descripcion.md), el texto entre las líneas `---` (493 palabras) |
 | 2 | Demo pública + credenciales | https://cuadralo-seven.vercel.app · usuario `demo@cuadralo.mx` · la contraseña se copia de la pantalla de login (no va en el repo) |
 | 3 | Video (≤ 3 min) | Link de YouTube no listado, grabado con [`guion-video.md`](./guion-video.md) |
 | 4 | Repositorio (opcional) | https://github.com/DiegoRdz23/cuadralo (hacerlo público antes de enviar) |

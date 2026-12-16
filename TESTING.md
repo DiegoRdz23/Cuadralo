@@ -72,22 +72,18 @@ Qué pasa por dentro: pey manda el webhook `codi.qr.payment_received` a `/api/we
 
 En `/registro` cualquiera crea una cuenta. Solo las cuentas del equipo cobran con nuestra llave de pey; una cuenta nueva ve "Conecta tu cuenta de pey para empezar a cobrar" con el botón deshabilitado. El aviso de privacidad está en `/privacidad`.
 
-## Revisar la configuración
-
-https://cuadralo-seven.vercel.app/api/health responde qué servicios están configurados (`pey`, `firebase`, `facturapi`) solo con `true` o `false`; nunca muestra llaves.
-
 ## Correr el proyecto y los tests (opcional)
 
-Repositorio: https://github.com/DiegoRdz23/cuadralo. Requiere Node 22.
+Repositorio: https://github.com/DiegoRdz23/cuadralo. Requiere Node 22 y llaves propias en `.env.local`.
 
 ```powershell
 git clone https://github.com/DiegoRdz23/cuadralo.git
 Set-Location cuadralo
 npm install
-Copy-Item .env.example .env.local   # llenar con llaves propias
-npm test                            # pruebas unitarias (Vitest)
-npm run e2e                         # smoke tests (Playwright)
-npm run dev                         # http://localhost:3000
+Copy-Item .env.example .env.local
+npm test
+npm run e2e
+npm run dev
 ```
 
 Los tests cubren el cliente de pey, la creación de ventas, el webhook (firma, duplicados, monto distinto, doble pago), "Verificar pago", la factura y la validación de RFC. Para recibir webhooks en local hace falta un túnel registrado en el portal de pey.
