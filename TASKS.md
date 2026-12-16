@@ -63,7 +63,7 @@ Ambos hacen de todo, pero **cada archivo tiene un solo dueño**. Si necesitas un
 - [ ] (diego) `diego/h9-cobro`: en `/cobro/[saleId]`, enlace "¿Cómo pago con CoDi?" a `/ayuda/codi` junto al QR; "Factura enviada" visible al pagar (Modo A); montar `<InvoiceRequestLink>` (Modo B); en el panel, `ring-ring` sólido en vez de `ring-ring/50`.
   - 13 dic (cloud): `<InvoiceRequestLink>` montado en `/cobro` y "Verificar pago" ya crea el link de factura en ventas de mesa (rama `diego/factura-cobro-panel`). Falta el ciclo real de Modo B en producción.
 - [ ] (diego) H8: si Banamex ya está `ACTIVE`, cambiar a la key `cuadralo-hackaton` + su webhook y secreto en Vercel y cobrar $0.01 real. Si no, quedarse con la de pruebas y decirlo en `STATUS.md`.
-- [ ] (diego) Ensayar el guion sobre la demo real y ajustar `docs/entregables/guion-video.md`.
+- [ ] (diego) Ensayar el guion sobre la demo real.
 
 **Silvestre**
 - [ ] (silvestre) Terminar y fusionar H7. Si no sale hoy a las 23:59, se recorta y se borra de los entregables (decide Diego).
@@ -94,9 +94,20 @@ Ambos hacen de todo, pero **cada archivo tiene un solo dueño**. Si necesitas un
 
 ### Mar 15 · margen y entrega · ⚠️ 23:59
 
+**🧊 Código congelado (mar 15, tarde, dicho por Diego).** Lo que falta para enviar, en orden:
+- [ ] (diego) Revisar la postulación en pey.build: exactamente Diego Rodriguez Alvarez y Luis Carlos Silvestre Villa Guzman.
+- [ ] (diego + silvestre) Pruebas en producción, en incógnito, con la cuenta demo: cobro de $1 hasta "Factura enviada", PDF/XML, correo del CFDI, "Verificar pago", cobro en mesa hasta la factura. Lo que falle se borra de los textos (la lista dice qué frase).
+- [ ] (silvestre) Revisar `/cobro`, `/factura` y `/ayuda/codi` en su celular.
+- [ ] (diego + silvestre) Grabar el video (guion en el chat del proyecto), subirlo no listado y abrirlo en incógnito.
+- [ ] (diego) Fusionar el PR de entregables (solo documentación; deja `TESTING.md` y `THIRD_PARTY.md` en la raíz).
+- [ ] (diego) Hacer público el repo.
+- [ ] (diego) Pegar los textos en pey.build y enviar antes de las 22:00.
+- [ ] (diego + silvestre) No cambiar producción hasta resultados (19 dic).
+
+
 - [ ] (diego + silvestre) Solo arreglos de bugs.
 - [ ] (diego) En la mañana: cobro real de punta a punta en producción, en incógnito, con el login demo.
-- [ ] (diego) Repo público si se decidió; video abriendo sin sesión; checklist §10 de `docs/entregables/README.md`; integrantes iguales al portal.
+- [ ] (diego) Repo público si se decidió; video abriendo sin sesión; checklist §10 de las reglas; integrantes iguales al portal.
 - [ ] (diego) **Enviar en pey.build antes de las 20:00.** Demo en línea hasta el 31 ene 2027.
 
 ---
